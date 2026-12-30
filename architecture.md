@@ -8,6 +8,8 @@ Static Arabic RTL multi-page application: index.html, student.html, educator.htm
 
 Keep navy role-entry styling, pale white dashboard cards, sky student controls, amber educator controls and emerald admin controls. The owner's entire 1448×1086 Qarah artwork remains unchanged in the responsive home hero; headline is نفتح آفاق التعلّم. Keep the three role cards, original fades and reduced-motion support.
 
+Use one consistent outline icon style inside the existing role badge backgrounds: a graduation cap for students, a presentation/teaching symbol for educators and a shield/check symbol for administration. Embed the SVGs in the home page with currentColor and aria-hidden, keeping the visible Arabic role headings and the original page links. Preserve the applicable icon-source license in the repository.
+
 The student Recorded lessons section uses the existing sky/navy palette and card style, with channel and title filtering, clear approval/source badges and a separate responsive player area. The player uses a native controls-enabled video element for validated direct MP4/WebM/OGV URLs, or a restricted privacy-enhanced YouTube/Vimeo embed. Do not autoplay. Add Arabic accessible labels and inline source errors. Do not iframe arbitrary supplied webpages.
 
 ## Recorded media and state
