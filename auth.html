@@ -4,25 +4,142 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>تأكيد الدخول — أكاديمية قارة الرقمية</title>
+  <title>حساب الأكاديمية — أكاديمية قارة الرقمية</title>
+  <script>
+    (() => {
+      // Private one-use capabilities stay only in this closure and leave the URL immediately.
+      const fragment = new URLSearchParams(location.hash.slice(1));
+      let capability = '';
+      let linkKind = '';
+      if (fragment.has('activate') && !fragment.has('reset')) { linkKind = 'activate'; capability = fragment.get('activate') || ''; }
+      else if (fragment.has('reset') && !fragment.has('activate')) { linkKind = 'reset'; capability = fragment.get('reset') || ''; }
+      const invalidLink = !!location.hash && (!linkKind || !capability);
+      if (invalidLink) { linkKind = ''; capability = ''; }
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      for (const key of [...fragment.keys()]) fragment.delete(key);
+      const requestedRole = new URLSearchParams(location.search).get('returnTo');
+      const returnTo = ['student', 'educator', 'admin'].includes(requestedRole) ? requestedRole : 'student';
+      document.addEventListener('DOMContentLoaded', () => {
+        const get = id => document.getElementById(id);
+        let busy = false;
+        let mode = linkKind || 'login';
+        const headings = { login: 'تسجيل الدخول إلى الأكاديمية', register: 'إنشاء حساب طالب', activate: 'إعداد دخول حسابك', reset: 'تعيين كلمة مرور جديدة' };
+        function clearPasswords() { document.querySelectorAll('input[type="password"]').forEach(input => { input.value = ''; }); }
+        function show(next) {
+          mode = next;
+          ['login', 'register', 'activate', 'reset'].forEach(value => { get(value + 'Form').hidden = value !== mode; });
+          get('authHeading').textContent = headings[mode];
+          get('authTabs').hidden = mode === 'activate' || mode === 'reset';
+          get('authBackToLogin').hidden = mode === 'login' || mode === 'register';
+          get('loginTab').setAttribute('aria-pressed', String(mode === 'login'));
+          get('registerTab').setAttribute('aria-pressed', String(mode === 'register'));
+          get('loginTab').classList.toggle('tab-active', mode === 'login');
+          get('registerTab').classList.toggle('tab-active', mode === 'register');
+          clearPasswords();
+        }
+        function ordinary(next) {
+          if (busy) return;
+          capability = ''; linkKind = ''; AcademyAPI.feedback(''); show(next);
+        }
+        get('loginTab').addEventListener('click', () => ordinary('login'));
+        get('registerTab').addEventListener('click', () => ordinary('register'));
+        get('authBackToLogin').addEventListener('click', () => ordinary('login'));
+        function setBusy(value) {
+          busy = value;
+          document.querySelectorAll('form button, #authTabs button, #authBackToLogin').forEach(button => { button.disabled = value; });
+          get('authCard').setAttribute('aria-busy', String(value));
+        }
+        function username(id) { return get(id).value.trim(); }
+        function password(id, confirmation) {
+          const value = get(id).value;
+          if (confirmation && value !== get(confirmation).value) throw new Error('كلمتا المرور غير متطابقتين. أعد إدخالهما.');
+          return value;
+        }
+        async function submit(event, selected) {
+          event.preventDefault();
+          if (busy || mode !== selected) return;
+          if (!event.target.reportValidity()) return;
+          setBusy(true); AcademyAPI.feedback('جارٍ تأكيد الطلب مع خدمة الأكاديمية…');
+          try {
+            if (selected === 'reset') {
+              await AcademyAPI.resetPassword({ token: capability, password: password('resetPassword', 'resetPasswordConfirm') });
+              capability = ''; linkKind = ''; event.target.reset(); show('login');
+              AcademyAPI.feedback('تم تغيير كلمة المرور وإبطال الجلسات السابقة. سجّل الدخول بكلمة المرور الجديدة.', true);
+              return;
+            }
+            if (selected === 'login') await AcademyAPI.signIn({ username: username('loginUsername'), password: password('loginPassword') });
+            else if (selected === 'register') await AcademyAPI.register({ name: get('registerName').value.trim(), username: username('registerUsername'), password: password('registerPassword', 'registerPasswordConfirm') });
+            else await AcademyAPI.activate({ code: capability, username: username('activateUsername'), password: password('activatePassword', 'activatePasswordConfirm') });
+            capability = ''; linkKind = ''; event.target.reset();
+            AcademyAPI.feedback('تم تأكيد حسابك من الأكاديمية. جارٍ الانتقال إلى الواجهة المطلوبة…', true);
+            // This fixed page is only a view. Its protected gate resolves the real database role.
+            location.replace(returnTo + '.html');
+          } catch (error) { AcademyAPI.feedback(error.message); }
+          finally { clearPasswords(); setBusy(false); }
+        }
+        ['login', 'register', 'activate', 'reset'].forEach(value => get(value + 'Form').addEventListener('submit', event => submit(event, value)));
+        window.addEventListener('pagehide', () => { capability = ''; clearPasswords(); });
+        show(mode);
+        if (invalidLink) AcademyAPI.feedback('رابط إعداد الحساب أو استعادة الدخول غير صالح. تواصل مع الإدارة للحصول على رابط جديد.');
+      }, { once: true });
+    })();
+  </script>
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
   <link href="assets/styles.css" rel="stylesheet" />
   <link href="assets/fonts.css" rel="stylesheet" />
-  <style>* { box-sizing: border-box; font-family: 'Tajawal', sans-serif; } body { margin: 0; } [hidden] { display: none !important; }</style>
+  <style>
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { margin: 0; } [hidden] { display: none !important; }
+    .account-input { display: block; width: 100%; margin-top: .4rem; border: 1px solid #475569; border-radius: .75rem; background: #020617; color: #fff; padding: .7rem .9rem; font-size: 1rem; }
+    .account-input:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .account-tab { border: 1px solid #475569; border-radius: .75rem; padding: .6rem 1rem; font-weight: 700; }
+    .tab-active { background: #0369a1; border-color: #38bdf8; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #academyFeedback[data-success="true"] { color: #a7f3d0; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-white">
   <header class="border-b border-white/10 bg-slate-900"><div class="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300" /><h1 class="text-xl font-black">أكاديمية قارة الرقمية</h1></div></header>
   <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-8 flex items-center">
-    <section class="w-full rounded-3xl border border-sky-400/30 bg-slate-900 p-7 space-y-4">
-      <h2 class="text-2xl font-black">تأكيد تسجيل الدخول الآمن</h2>
-      <p class="text-sm text-slate-300">جارٍ تبادل رمز الدخول المؤقت مع خدمة الأكاديمية. تبقى صلاحيات حسابك محددة من الخادم، ولا يمنح اختيار الواجهة دوراً جديداً.</p>
+    <section id="authCard" class="w-full rounded-3xl border border-sky-400/30 bg-slate-900 p-7 space-y-4" aria-busy="false">
+      <h2 id="authHeading" class="text-2xl font-black">تسجيل الدخول إلى الأكاديمية</h2>
+      <p class="text-sm text-slate-300">حسابك باسم مستخدم وكلمة مرور خاصين بالأكاديمية. صلاحيات الطالب والمربي والإدارة يحددها الخادم؛ اختيار الواجهة لا يمنح دوراً جديداً.</p>
+      <div id="authTabs" class="flex flex-wrap gap-3" role="group" aria-label="اختيار عملية الحساب"><button id="loginTab" type="button" class="account-tab tab-active" aria-pressed="true">تسجيل الدخول</button><button id="registerTab" type="button" class="account-tab" aria-pressed="false">إنشاء حساب طالب</button></div>
       <p id="academyFeedback" role="status" aria-live="polite" class="text-sm text-amber-200"></p>
-      <div class="flex flex-wrap gap-3"><button onclick="AcademyAPI.login('student')" class="rounded-xl bg-sky-700 px-4 py-2 text-sm font-bold">بدء تسجيل دخول جديد</button><a href="index.html" class="rounded-xl border border-white/25 px-4 py-2 text-sm">العودة إلى البوابة</a></div>
+      <form id="loginForm" class="space-y-4">
+        <label for="loginUsername" class="block text-sm font-bold">اسم المستخدم<input id="loginUsername" name="username" class="account-input" dir="ltr" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="usernameHint" /></label>
+        <label for="loginPassword" class="block text-sm font-bold">كلمة المرور<input id="loginPassword" name="password" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="current-password" aria-describedby="passwordHint" /></label>
+        <button id="loginSubmit" class="w-full rounded-xl bg-sky-700 px-4 py-3 text-sm font-bold" type="submit">تسجيل الدخول</button>
+      </form>
+      <form id="registerForm" hidden class="space-y-4">
+        <p class="text-sm text-slate-300">الحساب الجديد طالب فقط. اعتماد الوصول كمربي يتم بطلب وموافقة الإدارة.</p>
+        <label for="registerName" class="block text-sm font-bold">الاسم الكامل<input id="registerName" name="name" class="account-input" required maxlength="100" autocomplete="name" /></label>
+        <label for="registerUsername" class="block text-sm font-bold">اسم المستخدم<input id="registerUsername" name="username" class="account-input" dir="ltr" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="usernameHint" /></label>
+        <label for="registerPassword" class="block text-sm font-bold">كلمة المرور<input id="registerPassword" name="password" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="passwordHint" /></label>
+        <label for="registerPasswordConfirm" class="block text-sm font-bold">تأكيد كلمة المرور<input id="registerPasswordConfirm" name="passwordConfirm" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
+        <button id="registerSubmit" class="w-full rounded-xl bg-sky-700 px-4 py-3 text-sm font-bold" type="submit">إنشاء حساب الطالب</button>
+      </form>
+      <form id="activateForm" hidden class="space-y-4">
+        <p class="text-sm text-slate-300">اختر اسم المستخدم وكلمة المرور لحسابك الموجود في الأكاديمية. رابط الإعداد خاص ومؤقت ويُستخدم مرة واحدة؛ تبقى بيانات حسابك وصلاحياته محفوظة.</p>
+        <label for="activateUsername" class="block text-sm font-bold">اسم المستخدم<input id="activateUsername" name="username" class="account-input" dir="ltr" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="usernameHint" /></label>
+        <label for="activatePassword" class="block text-sm font-bold">كلمة المرور<input id="activatePassword" name="password" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="passwordHint" /></label>
+        <label for="activatePasswordConfirm" class="block text-sm font-bold">تأكيد كلمة المرور<input id="activatePasswordConfirm" name="passwordConfirm" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
+        <button id="activateSubmit" class="w-full rounded-xl bg-sky-700 px-4 py-3 text-sm font-bold" type="submit">إعداد دخول الحساب</button>
+      </form>
+      <form id="resetForm" hidden class="space-y-4">
+        <p class="text-sm text-slate-300">عيّن كلمة مرور جديدة عبر رابط الإدارة الخاص والمستخدم مرة واحدة. تُبطل الجلسات السابقة بعد نجاح التغيير، ثم تسجّل الدخول من جديد.</p>
+        <label for="resetPassword" class="block text-sm font-bold">كلمة المرور الجديدة<input id="resetPassword" name="password" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="passwordHint" /></label>
+        <label for="resetPasswordConfirm" class="block text-sm font-bold">تأكيد كلمة المرور<input id="resetPasswordConfirm" name="passwordConfirm" class="account-input" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></label>
+        <button id="resetSubmit" class="w-full rounded-xl bg-sky-700 px-4 py-3 text-sm font-bold" type="submit">حفظ كلمة المرور الجديدة</button>
+      </form>
+      <p id="usernameHint" class="text-xs text-slate-400">اسم المستخدم من 3 إلى 30 حرفاً لاتينياً أو رقماً، ويمكن استخدام النقطة والشرطة السفلية.</p>
+      <p id="passwordHint" class="text-xs text-slate-400">كلمة المرور من 12 إلى 128 حرفاً. لا تحفظ الأكاديمية كلمات المرور في متصفحك.</p>
+      <aside class="rounded-xl border border-white/10 p-4 text-sm text-slate-300 space-y-2"><h3 class="font-bold text-white">نسيت كلمة المرور أو تحتاج إعداد حساب موجود؟</h3><p>تواصل مع إدارة الأكاديمية للحصول على رابط إعداد أو استعادة دخول خاص ومؤقت. لا تتوفر خدمة إرسال بريد إلكتروني تلقائي، ولا نرسل رسائل استعادة بالبريد.</p></aside>
+      <div class="flex flex-wrap gap-3"><button id="authBackToLogin" hidden type="button" class="rounded-xl border border-white/25 px-4 py-2 text-sm">العودة إلى تسجيل الدخول</button><a href="index.html" class="rounded-xl border border-white/25 px-4 py-2 text-sm">العودة إلى البوابة</a></div>
     </section>
   </main>
-  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-500">أكاديمية قارة الرقمية — تأكيد تسجيل الدخول</footer>
+  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-500">أكاديمية قارة الرقمية — حساب الأكاديمية</footer>
   <script src="assets/backend-config.js"></script>
-  <script src="assets/api.js"></script>
-  <script>AcademyAPI.exchange();</script>
+  <script src="assets/api.js?v=native-accounts-1"></script>
 </body>
 </html>

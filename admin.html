@@ -49,11 +49,28 @@
       <div class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-2"><h3 class="text-lg font-black text-[#064E3B]">القنوات الحالية</h3><div id="adminChannelsList" class="space-y-2 text-sm"></div><h3 class="text-lg font-black text-[#064E3B] pt-4">طلبات اعتماد المربين</h3><div id="roleRequestsList" class="space-y-2 text-sm"></div></div>
     </section>
     <section id="page-oversight" class="hidden fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3"><h2 class="text-2xl font-black text-[#064E3B]">مراقبة تنسيق الجلسات والطلاب المسجلين</h2><div id="oversightList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div></section>
+    <details id="accountRecoveryPanel" class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm">
+      <summary class="font-black text-[#064E3B] cursor-pointer">إعداد الحساب واستعادة الدخول</summary>
+      <div class="pt-4 space-y-3 text-sm">
+        <p class="text-slate-600">أنشئ رابطاً خاصاً ومؤقتاً يُستخدم مرة واحدة، ثم سلّمه لصاحب الحساب عبر وسيلة موثوقة. الحساب غير المُعدّ يحصل على رابط إعداد، والحساب المُعدّ يحصل على رابط تغيير كلمة المرور. لا تُرسل رسائل بريد تلقائية.</p>
+        <p class="text-xs text-slate-500">الصلاحية يراجعها الخادم؛ استعادة حساب مدير آخر مقتصرة على مالك الأكاديمية المعتمد. لا يتغير دور الحساب أو بياناته.</p>
+        <form id="recoveryForm" onsubmit="createLoginRecovery(event)" class="flex flex-wrap items-end gap-3">
+          <label for="recoveryUser" class="flex-1 min-w-0 font-bold">حساب مستخدم من الأكاديمية<select id="recoveryUser" required onchange="clearAcademyRecovery()" class="mt-1 w-full rounded-xl border bg-white px-3 py-2"><option value="">اختر الحساب</option></select></label>
+          <button id="recoveryCreate" type="submit" class="rounded-xl bg-emerald-700 text-white px-4 py-2 font-bold">إنشاء رابط خاص</button>
+        </form>
+        <p id="recoveryFeedback" role="status" aria-live="polite" class="text-sm text-slate-600"></p>
+        <div id="recoveryResult" hidden class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+          <strong id="recoveryKind"></strong><p id="recoveryExpiry" class="text-xs"></p>
+          <label for="recoveryUrl" class="block text-xs font-bold">الرابط الخاص — لا تشاركه علناً<input id="recoveryUrl" type="text" readonly dir="ltr" autocomplete="off" class="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-xs" /></label>
+          <button id="recoveryCopy" type="button" onclick="copyLoginRecovery()" class="rounded-xl border bg-white px-3 py-2 font-bold">نسخ الرابط الخاص</button>
+        </div>
+      </div>
+    </details>
   </main>
   <footer class="bg-[#064E3B] text-emerald-200 text-xs py-3.5 text-center">أكاديمية قارة الرقمية — واجهة الإدارة</footer>
 
 <script src="assets/backend-config.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=native-accounts-1"></script>
 <script src="assets/state.js"></script>
 <script>
       function showPage(p, refresh = true) {
@@ -86,6 +103,9 @@
             </div>
           </div>`).join('') || '<p class="text-sm text-slate-500">لا توجد تسجيلات للمراجعة بعد.</p>';
         const select = document.getElementById('chOwner'); const previous = select.value; select.innerHTML = ownerOptions(st, previous);
+        const recoverySelect = document.getElementById('recoveryUser'); const recoverySelected = recoverySelect.value;
+        recoverySelect.innerHTML = '<option value="">اختر الحساب</option>' + st.users.map(u => `<option value="${escapeHtml(u.id)}" ${u.id === recoverySelected ? 'selected' : ''}>${escapeHtml(u.name)} — ${escapeHtml({ student: 'طالب', educator: 'مربي', admin: 'مدير' }[u.role] || u.role)}</option>`).join('');
+        if (recoverySelected && recoverySelect.value !== recoverySelected) clearAcademyRecovery();
         document.getElementById('adminChannelsList').innerHTML = st.channels.map(c => `<div class="p-3 rounded-xl border space-y-2"><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.subject)} • ${escapeHtml(c.educatorName)}</div><label class="block text-xs">صاحب القناة<select id="channel-owner-${escapeHtml(c.id)}" class="mt-1 w-full rounded-xl border bg-white px-3 py-2">${ownerOptions(st, c.ownerUserId)}</select></label><button onclick="assignChannelOwner(decodeURIComponent('${handlerValue(c.id)}'))" class="rounded-lg bg-emerald-700 text-white px-3 py-2 text-xs">حفظ الإسناد</button></div>`).join('') || '<p class="text-slate-500">لا توجد قنوات بعد. أنشئ قناة ثم اسندها إلى حساب مربي معتمد.</p>';
         document.getElementById('roleRequestsList').innerHTML = st.roleRequests.map(r => { const user = st.users.find(u => u.id === r.userId); return `<div class="rounded-xl border p-3 space-y-2"><strong>${escapeHtml(r.name || r.userName || user?.name || 'طلب اعتماد مربي')}</strong><p>${escapeHtml(r.status)}</p>${r.status === 'pending' ? `<div class="flex gap-2"><button onclick="reviewRoleRequest(decodeURIComponent('${handlerValue(r.id)}'),'approved')" class="rounded-lg bg-emerald-600 text-white px-3 py-2">اعتماد</button><button onclick="reviewRoleRequest(decodeURIComponent('${handlerValue(r.id)}'),'rejected')" class="rounded-lg bg-red-600 text-white px-3 py-2">رفض</button></div>` : ''}</div>`; }).join('') || '<p class="text-slate-500">لا توجد طلبات اعتماد مربين.</p>';
         document.getElementById('oversightList').innerHTML = st.channels.map(c => `<div class="p-4 rounded-2xl border bg-slate-50 space-y-1"><div class="text-xs font-bold ${c.live ? 'text-red-600' : 'text-slate-400'}">${c.live ? '● جلسة تنسيق نشطة' : 'متوقفة'}</div><div class="font-black">${escapeHtml(c.name)}</div><div class="text-xs text-slate-600">المسجلون: <strong>${c.registeredCount}</strong> • الحضور: <strong>${Number(c.attendanceCount) || 0}</strong></div><p class="text-xs text-slate-500">${escapeHtml(c.liveTopic)}</p></div>`).join('') || '<p class="text-slate-500">لا توجد جلسات أو قنوات للمراقبة.</p>';
@@ -115,6 +135,60 @@
         if (['chName','chSubject','chEducator','chExp'].some(id => !document.getElementById(id).value.trim())) { AcademyAPI.feedback('يرجى إكمال بيانات القناة.'); return false; }
         const body = { name: document.getElementById('chName').value.trim(), subject: document.getElementById('chSubject').value.trim(), educatorName: document.getElementById('chEducator').value.trim(), exp: document.getElementById('chExp').value.trim(), educatorId: document.getElementById('chOwner').value || null };
         const result = await AcademyAPI.action('/api/channels', { method: 'POST', body }, 'تم إنشاء القناة وحفظها مركزياً.'); if (result) e.target.reset(); return !!result;
+      }
+      let recoveryGeneration = 0;
+      let recoveryPending = false;
+      let recoveryExpiresAt = 0;
+      function clearAcademyRecovery() {
+        recoveryGeneration++; recoveryExpiresAt = 0;
+        document.getElementById('recoveryUrl').value = '';
+        document.getElementById('recoveryKind').textContent = '';
+        document.getElementById('recoveryExpiry').textContent = '';
+        document.getElementById('recoveryFeedback').textContent = '';
+        document.getElementById('recoveryResult').hidden = true;
+      }
+      function validRecovery(result) {
+        if (!result || !['setup', 'reset'].includes(result.kind) || typeof result.url !== 'string') return false;
+        try {
+          const url = new URL(result.url);
+          const own = new URL('auth.html', location.href);
+          const education = new URL('https://acetechapps.github.io/Education/auth.html');
+          const allowed = [own, education].some(page => url.origin === page.origin && url.pathname === page.pathname);
+          const fragment = new URLSearchParams(url.hash.slice(1)); const key = result.kind === 'setup' ? 'activate' : 'reset';
+          const secure = url.protocol === 'https:' || (url.origin === own.origin && url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname));
+          return allowed && secure && !url.username && !url.password && fragment.size === 1 && !!fragment.get(key) && Number.isFinite(Date.parse(result.expiresAt)) && Date.parse(result.expiresAt) > Date.now();
+        } catch { return false; }
+      }
+      async function createLoginRecovery(event) {
+        event.preventDefault();
+        if (recoveryPending || !AcademyAPI.isReady() || AcademyAPI.user()?.role !== 'admin') return false;
+        const userId = document.getElementById('recoveryUser').value;
+        if (!loadState().users.some(user => user.id === userId)) { AcademyAPI.feedback('اختر حساباً من مستخدمي الأكاديمية الحاليين.'); return false; }
+        clearAcademyRecovery(); const epoch = recoveryGeneration; const issuerId = AcademyAPI.user().id;
+        recoveryPending = true; document.getElementById('recoveryCreate').disabled = true;
+        document.getElementById('recoveryFeedback').textContent = 'جارٍ طلب رابط خاص من الخادم…';
+        try {
+          const result = await AcademyAPI.loginRecovery(userId);
+          if (epoch !== recoveryGeneration || !AcademyAPI.isReady() || AcademyAPI.user()?.role !== 'admin' || AcademyAPI.user().id !== issuerId) return false;
+          if (!validRecovery(result)) throw new Error('استجابة رابط الاستعادة غير صالحة. لم يتم عرض أي رابط.');
+          document.getElementById('recoveryKind').textContent = result.kind === 'setup' ? 'رابط إعداد دخول حساب موجود' : 'رابط تغيير كلمة المرور وإبطال الجلسات السابقة';
+          document.getElementById('recoveryExpiry').textContent = 'ينتهي في: ' + new Date(result.expiresAt).toLocaleString('ar') + ' — خاص ويُستخدم مرة واحدة.';
+          document.getElementById('recoveryUrl').value = result.url;
+          recoveryExpiresAt = Date.parse(result.expiresAt);
+          document.getElementById('recoveryResult').hidden = false;
+          document.getElementById('recoveryFeedback').textContent = 'سلّم الرابط لصاحب الحساب فقط. لا توجد خدمة بريد تلقائي.';
+          return true;
+        } catch (error) {
+          if (epoch === recoveryGeneration) document.getElementById('recoveryFeedback').textContent = /[\u0600-\u06ff]/.test(error.message) ? error.message : 'تعذر إنشاء رابط الاستعادة. راجع صلاحية حساب الإدارة وأعد المحاولة.';
+          return false;
+        } finally { recoveryPending = false; document.getElementById('recoveryCreate').disabled = false; }
+      }
+      async function copyLoginRecovery() {
+        const input = document.getElementById('recoveryUrl');
+        if (!AcademyAPI.isReady() || AcademyAPI.user()?.role !== 'admin' || document.getElementById('recoveryResult').hidden || !input.value) return false;
+        if (Date.now() >= recoveryExpiresAt) { clearAcademyRecovery(); document.getElementById('recoveryFeedback').textContent = 'انتهت صلاحية الرابط. اطلب رابطاً جديداً من الخادم.'; return false; }
+        try { await navigator.clipboard.writeText(input.value); document.getElementById('recoveryFeedback').textContent = 'تم نسخ الرابط الخاص. سلّمه لصاحب الحساب فقط.'; return true; }
+        catch { input.focus(); input.select(); document.getElementById('recoveryFeedback').textContent = 'تعذر النسخ التلقائي. انسخ الرابط المحدد يدوياً وسلّمه لصاحب الحساب فقط.'; return false; }
       }
       setupNavigation(["moderation", "channels", "oversight"], "moderation", renderAdmin);
     </script>
