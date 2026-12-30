@@ -139,7 +139,7 @@ function assertNoInjectedMarkup(root) {
 // Navigation, directionality, assets and demo boundary.
 test('home presents the three real role links and a nonempty review footer', t => {
   const page = openPage(t, 'index');
-  const links = [...page.w.document.querySelectorAll('main a[href]')];
+  const links = [...page.w.document.querySelectorAll('main a[href$=".html"]')];
   assert.deepEqual(links.map(link => link.getAttribute('href')).sort(), ['admin.html', 'educator.html', 'student.html']);
   for (const link of links) assert.ok(link.textContent.trim());
   assert.ok(page.w.document.querySelector('footer')?.textContent.trim());

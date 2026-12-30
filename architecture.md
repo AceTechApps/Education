@@ -10,6 +10,8 @@ Bundle Tailwind 3.4.17 utility styles into a committed local CSS asset; preserve
 
 The approved design is preserved: Arabic educational civic dashboard, navy role-entry page, pale canvas panels, rounded white cards, subtle borders and short fades. Sky blue denotes student controls, amber denotes educator controls and emerald denotes administration. Tajawal weights 400–900 supply the original Arabic hierarchy. Keep role-specific header/footer colors, channel cards, responsive one-/two-/three-column layouts, compact badges, logo and microcopy.
 
+The home page additionally features the owner's original Qarah roundabout/education artwork at `assets/qarah-roundabout.png`. Display the entire 1448×1086 image with natural responsive height, without cropping or text over the artwork. A navy-and-amber accompanying text panel sits beside it on desktop and beneath it on mobile; the original three role cards remain below. The image loads eagerly with intrinsic dimensions and Arabic alternative text.
+
 Changes must support reliability rather than invent a new aesthetic. Any review/demo notices are small inline Arabic text using the existing palette. Preserve the original 0.22-second entrance fade, with a reduced-motion override. Follow and favorite actions give immediate state-dependent button feedback. Navigation retains stable HTML URLs with optional hash-addressable sections.
 
 ## State and constraints

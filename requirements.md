@@ -12,6 +12,8 @@ Use the existing `qarah_channels_v1` localStorage key across pages. Preserve val
 
 Preserve the original visual direction. Local asset bundling and small correctness fixes necessary for reliable navigation, safe text rendering and coherent channel-scoped interactions are allowed. No redesign or speculative production features. Preserve the supplied video metadata submission model rather than silently adding a real upload system.
 
+Display the owner's supplied `QarahRoundaboutwithSyriaHologobe.png` prominently on the academy home page above the role-entry cards. Use the original artwork unchanged and without cropping at its 4:3 aspect ratio, with responsive sizing, Arabic alternative text and a direct link to role selection. Preserve the logo and all role workflows.
+
 Keep publication disabled. Verify GitHub authentication and access to AceTechApps/Education separately; do not overwrite, publish or push into that repository as part of this request. Keep the review project in Manus-managed storage. The delivered Preview is for the owner's review and approval.
 
 ## Acceptance checks
