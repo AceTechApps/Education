@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية قارة الرقمية — بوابة الدخول حسب الدور</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="assets/styles.css" rel="stylesheet" />
+  <link href="assets/fonts.css" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { margin: 0; background: #F8FAFC; color: #0F172A; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-white">
+  <header class="border-b border-white/10 bg-slate-900/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300 shadow shrink-0" />        <div><h1 class="text-xl font-black">أكاديمية قارة الرقمية</h1>        <p class="text-xs text-slate-400">منصة تعليمية متعددة الصفحات مبنية بأسلوب القنوات (Channels)</p></div>
+      </div>
+      <span class="text-xs bg-white/10 px-3 py-1 rounded-full text-slate-200">نسخة مراجعة متعددة الصفحات</span>
+    </div>
+  </header>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة ببيانات تجريبية — الحفظ داخل هذا المتصفح فقط. البث ورفع الفيديو تمثيليان، ولا توجد حسابات دخول فعلية.</aside>
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-12 flex flex-col justify-center space-y-8 fade-in">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <h2 class="text-3xl sm:text-4xl font-black">اختر واجهة الدخول المناسبة</h2>
+      <p class="text-slate-400 text-sm sm:text-base">واجهات منفصلة للطالب، المربي/المعلم، والمدير ضمن أكاديمية قارة الرقمية.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <a href="student.html" class="group rounded-3xl bg-gradient-to-b from-sky-900/70 to-slate-900 border border-sky-400/30 p-7 hover:border-sky-300 transition shadow-xl flex flex-col justify-between">
+        <div class="space-y-3"><div class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl font-black">ط</div>        <h3 class="text-2xl font-black">حساب الطالب / المتعلم</h3>        <p class="text-sm text-slate-300 leading-relaxed">تصفح القنوات، المفضلة (قنوات، مواد، مربون)، التسجيل في الحصص المباشرة، ومشاهدة الفيديوهات المعتمدة.</p></div>
+        <div class="mt-6 text-sm font-extrabold text-sky-300">الدخول إلى صفحات الطالب ←</div>
+      </a>
+      <a href="educator.html" class="group rounded-3xl bg-gradient-to-b from-amber-900/70 to-slate-900 border border-amber-400/30 p-7 hover:border-amber-300 transition shadow-xl flex flex-col justify-between">
+        <div class="space-y-3"><div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-2xl font-black">م</div>        <h3 class="text-2xl font-black">حساب المربي / المعلم</h3>        <p class="text-sm text-slate-300 leading-relaxed">ملف تعريفي مع سنوات الخبرة، إدارة البث المباشر للطلاب المسجلين، ورفع الفيديوهات المسجلة لإرسالها للمراجعة.</p></div>
+        <div class="mt-6 text-sm font-extrabold text-amber-300">الدخول إلى صفحات المربي ←</div>
+      </a>
+      <a href="admin.html" class="group rounded-3xl bg-gradient-to-b from-emerald-900/70 to-slate-900 border border-emerald-400/30 p-7 hover:border-emerald-300 transition shadow-xl flex flex-col justify-between">
+        <div class="space-y-3"><div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-2xl font-black">إ</div>        <h3 class="text-2xl font-black">لوحة الإدارة (Admin)</h3>        <p class="text-sm text-slate-300 leading-relaxed">صفحات إدارية مستقلة تماماً: اعتماد أو رفض الفيديوهات المرفوعة، إنشاء القنوات، ومراقبة البث المباشر والمستخدمين.</p></div>
+        <div class="mt-6 text-sm font-extrabold text-emerald-300">الدخول إلى صفحات المدير ←</div>
+      </a>
+    </div>
+  </main>
+  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-500">أكاديمية قارة الرقمية — نسخة مراجعة غير منشورة — بانتظار الاعتماد</footer>
+</body>
+</html>

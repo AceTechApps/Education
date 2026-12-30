@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحات الإدارة — أكاديمية قارة الرقمية</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="assets/styles.css" rel="stylesheet" />
+  <link href="assets/fonts.css" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { margin: 0; background: #F8FAFC; color: #0F172A; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-emerald-50/40">
+  <header class="bg-[#064E3B] text-white sticky top-0 z-30 border-b-4 border-emerald-400 shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300 shadow shrink-0" />        <div><div class="text-xs text-emerald-300 font-bold">واجهة المدير المستقلة (Admin)</div><h1 class="text-lg font-black">أكاديمية قارة الرقمية</h1></div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <button onclick="showPage('moderation')" id="nav-moderation" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white">مراجعة الفيديوهات</button>
+        <button onclick="showPage('channels')" id="nav-channels" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">إدارة القنوات</button>
+        <button onclick="showPage('oversight')" id="nav-oversight" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">مراقبة البث</button>
+        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">تبديل الدور</a>
+      </nav>
+    </div>
+  </header>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة ببيانات تجريبية — الحفظ داخل هذا المتصفح فقط. البث ورفع الفيديو تمثيليان، ولا توجد حسابات دخول فعلية.</aside>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
+    <section id="page-moderation" class="fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-4"><h2 class="text-2xl font-black text-[#064E3B]">طابور اعتماد الفيديوهات المسجلة</h2><div id="moderationList" class="space-y-3"></div></section>
+    <section id="page-channels" class="hidden fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <form onsubmit="createChannel(event)" class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3">
+        <h2 class="text-xl font-black text-[#064E3B]">إنشاء قناة تعليمية جديدة</h2>
+        <input id="chName" required placeholder="اسم القناة..." class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <input id="chSubject" required placeholder="المادة (مثال: العلوم، اللغة العربية)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <input id="chEducator" required placeholder="اسم المربي المسؤول..." class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <input id="chExp" required placeholder="الخبرة (مثال: 10 سنوات خبرة)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <button class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-2.5 rounded-xl text-sm">إضافة القناة</button>
+      </form>
+      <div class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-2"><h3 class="text-lg font-black text-[#064E3B]">القنوات الحالية</h3><div id="adminChannelsList" class="space-y-2 text-sm"></div></div>
+    </section>
+    <section id="page-oversight" class="hidden fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3"><h2 class="text-2xl font-black text-[#064E3B]">مراقبة البث المباشر والطلاب المسجلين</h2><div id="oversightList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div></section>
+  </main>
+  <footer class="bg-[#064E3B] text-emerald-200 text-xs py-3.5 text-center">أكاديمية قارة الرقمية — واجهة الإدارة</footer>
+
+<script src="assets/state.js"></script>
+<script>
+      function showPage(p) {
+        ['moderation', 'channels', 'oversight'].forEach(id => {
+          document.getElementById('page-' + id).classList.toggle('hidden', id !== p);
+          const btn = document.getElementById('nav-' + id);
+          btn.className = id === p ? 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white' : 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20';
+        });
+        if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
+        renderAdmin();
+      }
+      function renderAdmin() {
+        const st = loadState();
+        document.getElementById('moderationList').innerHTML = st.videos.map(v => `
+          <div class="p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3">
+            <div><div class="font-extrabold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">المربي: ${escapeHtml(v.uploader)} • ${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div></div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${v.status === 'approved' ? 'معتمد' : v.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}</span>
+              <button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'approved')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">اعتماد</button>
+              <button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'rejected')" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">رفض</button>
+            </div>
+          </div>`).join('');
+        document.getElementById('adminChannelsList').innerHTML = st.channels.map(c => `<div class="p-3 rounded-xl border"><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.subject)} • ${escapeHtml(c.educatorName)}</div></div>`).join('');
+        document.getElementById('oversightList').innerHTML = st.channels.map(c => `<div class="p-4 rounded-2xl border bg-slate-50 space-y-1"><div class="text-xs font-bold ${c.live ? 'text-red-600' : 'text-slate-400'}">${c.live ? '● بث نشط' : 'متوقف'}</div><div class="font-black">${escapeHtml(c.name)}</div><div class="text-xs text-slate-600">الطلاب المسجلون: <strong>${c.registeredCount}</strong></div></div>`).join('');
+      }
+      function setVidStatus(id, status) { const st = loadState(); const v = st.videos.find(x => x.id === id); if (v && ['approved', 'rejected'].includes(status)) v.status = status; saveState(st); renderAdmin(); }
+      function createChannel(e) {
+        e.preventDefault();
+        const st = loadState();
+        if (['chName','chSubject','chEducator','chExp'].some(id => !document.getElementById(id).value.trim())) { alert('يرجى إكمال بيانات القناة.'); return; }
+        st.channels.push({ id: makeId('ch'), name: document.getElementById('chName').value.trim(), subject: document.getElementById('chSubject').value.trim(), educatorId: makeId('ed'), educatorName: document.getElementById('chEducator').value.trim(), exp: document.getElementById('chExp').value.trim(), bio: 'قناة تعليمية جديدة ضمن أكاديمية قارة الرقمية.', live: false, liveTopic: 'بانتظار جدولة أول حصة مباشرة', registeredCount: 0, rating: '5.0' });
+        saveState(st);
+        e.target.reset();
+        renderAdmin();
+      }
+      setupNavigation(["moderation", "channels", "oversight"], "moderation", renderAdmin);
+    </script>
+</body>
+</html>

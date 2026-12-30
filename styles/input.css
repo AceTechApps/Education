@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none !important; } }
+:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+input, textarea, select { min-width: 0; }

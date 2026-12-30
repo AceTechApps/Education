@@ -1,0 +1,15 @@
+{
+  "routes": [
+    { "path": "/", "title": "أكاديمية قارة الرقمية — بوابة الدخول" },
+    { "path": "/index.html", "title": "اختيار الدور" },
+    { "path": "/student.html", "title": "واجهة الطالب" },
+    { "path": "/student.html#favorites", "title": "مفضلة الطالب" },
+    { "path": "/student.html#live", "title": "الحصص المباشرة" },
+    { "path": "/educator.html", "title": "واجهة المربي والخبرة" },
+    { "path": "/educator.html#live", "title": "إدارة البث" },
+    { "path": "/educator.html#upload", "title": "إرسال درس للمراجعة" },
+    { "path": "/admin.html", "title": "مراجعة الفيديوهات" },
+    { "path": "/admin.html#channels", "title": "إدارة القنوات" },
+    { "path": "/admin.html#oversight", "title": "مراقبة الجلسات" }
+  ]
+}

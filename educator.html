@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحات المربي — أكاديمية قارة الرقمية</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="assets/styles.css" rel="stylesheet" />
+  <link href="assets/fonts.css" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { margin: 0; background: #F8FAFC; color: #0F172A; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-amber-50/40">
+  <header class="bg-[#451A03] text-white sticky top-0 z-30 border-b-4 border-amber-500 shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300 shadow shrink-0" />        <div><div class="text-xs text-amber-300 font-bold">واجهة المربي / المعلم المستقلة</div><h1 class="text-lg font-black">أكاديمية قارة الرقمية</h1></div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <button onclick="showPage('profile')" id="nav-profile" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white">الملف والخبرة (EXP)</button>
+        <button onclick="showPage('live')" id="nav-live" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">إدارة البث المباشر</button>
+        <button onclick="showPage('upload')" id="nav-upload" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">رفع فيديو مسجل</button>
+        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">تبديل الدور</a>
+      </nav>
+    </div>
+  </header>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة ببيانات تجريبية — الحفظ داخل هذا المتصفح فقط. البث ورفع الفيديو تمثيليان، ولا توجد حسابات دخول فعلية.</aside>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
+    <label class="block text-sm font-bold text-amber-900">قناة المربي في نسخة المراجعة <select id="educatorChannelSelect" onchange="renderEducator()" class="mt-2 block w-full rounded-xl border bg-white px-3 py-2"></select></label>
+    <section id="page-profile" class="fade-in bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
+      <h2 class="text-2xl font-black text-[#451A03]">الملف التعريفي والخبرات (EXP)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-xs font-bold text-slate-500 mb-1">اسم المربي</label><input id="edName" class="w-full rounded-xl border px-3.5 py-2 text-sm font-bold" /></div>
+        <div><label class="block text-xs font-bold text-slate-500 mb-1">الخبرة والمؤهل (EXP)</label><input id="edExp" class="w-full rounded-xl border px-3.5 py-2 text-sm font-bold" /></div>
+      </div>
+      <div><label class="block text-xs font-bold text-slate-500 mb-1">نبذة عن أسلوب التدريس</label><textarea id="edBio" rows="3" class="w-full rounded-xl border px-3.5 py-2 text-sm"></textarea></div>
+      <button onclick="saveProfile()" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">حفظ التعديلات</button>
+      <div id="profileSaved" class="hidden text-xs font-bold text-emerald-700">تم تحديث الملف التعريفي والخبرة ✓</div>
+    </section>
+    <section id="page-live" class="hidden fade-in bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-2xl font-black text-[#451A03]">غرفة البث المباشر للطلاب المسجلين</h2><p class="text-sm text-slate-500">تحكم بحالة البث وعنوان الدرس المباشر.</p></div>
+        <button onclick="toggleLiveStatus()" id="liveToggleBtn" class="px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-red-600"></button>
+      </div>
+      <div class="flex gap-2"><input id="liveTopicInput" class="flex-1 rounded-xl border px-3.5 py-2 text-sm" placeholder="عنوان الحصة المباشرة..." /><button onclick="updateTopic()" class="bg-[#451A03] text-white font-bold px-4 py-2 rounded-xl text-sm">تحديث العنوان</button></div>
+      <div id="registeredStudentsBox" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm font-bold"></div>
+    </section>
+    <section id="page-upload" class="hidden fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <form onsubmit="submitVideo(event)" class="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
+        <h2 class="text-xl font-black text-[#451A03]">رفع فيديو مسجل لإضافته للقناة</h2><p class="text-xs text-slate-500">في نسخة المراجعة يتم إرسال بيانات الدرس فقط، دون رفع ملف فيديو فعلي.</p>
+        <input id="vidTitle" required placeholder="عنوان الدرس المسجل..." class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <input id="vidDuration" required placeholder="المدة (مثال: 11 د)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <select id="vidQuality" class="w-full rounded-xl border px-3.5 py-2.5 text-sm bg-white"><option>240p / PDF (موفر)</option><option>240p / صوت فقط</option></select>
+        <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 rounded-xl text-sm">إرسال الفيديو لمراجعة الإدارة</button>
+      </form>
+      <div class="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-3"><h3 class="text-lg font-black text-[#451A03]">فيديوهاتك المرفوعة وحالتها</h3><div id="myVideosList" class="space-y-2 text-sm"></div></div>
+    </section>
+  </main>
+  <footer class="bg-[#451A03] text-amber-200 text-xs py-3.5 text-center">أكاديمية قارة الرقمية — واجهة المربي</footer>
+
+<script src="assets/state.js"></script>
+<script>
+      function showPage(p) {
+        ['profile', 'live', 'upload'].forEach(id => {
+          document.getElementById('page-' + id).classList.toggle('hidden', id !== p);
+          const btn = document.getElementById('nav-' + id);
+          btn.className = id === p ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-white' : 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20';
+        });
+        if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
+        renderEducator();
+      }
+      function currentChannel(st) { return st.channels.find(c => c.id === document.getElementById('educatorChannelSelect').value) || st.channels[0]; }
+      let hydratedChannel = null;
+      function renderEducator() {
+        const st = loadState();
+        const select = document.getElementById('educatorChannelSelect'); const previous = select.value;
+        select.innerHTML = st.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.educatorName)}</option>`).join('');
+        select.value = st.channels.some(c => c.id === previous) ? previous : (st.channels[0]?.id || '');
+        const ch = currentChannel(st); if (!ch) return;
+        const channelChanged = hydratedChannel !== ch.id;
+        for (const [id, value] of [['edName', ch.educatorName], ['edExp', ch.exp], ['edBio', ch.bio], ['liveTopicInput', ch.liveTopic]]) {
+          const input = document.getElementById(id);
+          if (channelChanged || input.dataset.dirty !== 'true') {
+            input.value = value; input.dataset.dirty = 'false';
+          }
+          input.oninput = () => { input.dataset.dirty = 'true'; document.getElementById('profileSaved').classList.add('hidden'); };
+        }
+        hydratedChannel = ch.id;
+        const btn = document.getElementById('liveToggleBtn');
+        btn.textContent = ch.live ? 'إيقاف البث المباشر' : 'بدء البث المباشر الآن';
+        btn.className = ch.live ? 'px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-red-600' : 'px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-emerald-600';
+        document.getElementById('registeredStudentsBox').textContent = `عدد الطلاب المسجلين في قناتك (${ch.name}): ${ch.registeredCount} طالباً`;
+        document.getElementById('myVideosList').innerHTML = st.videos.filter(v => v.channelId === ch.id).map(v => `
+          <div class="p-3 rounded-xl border flex items-center justify-between">
+            <div><div class="font-bold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div></div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${v.status === 'approved' ? 'معتمد' : v.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}</span>
+          </div>`).join('');
+      }
+      function saveProfile() {
+        const st = loadState();
+        const ch = currentChannel(st); if (!ch) return;
+        const name = document.getElementById('edName').value.trim();
+        const exp = document.getElementById('edExp').value.trim();
+        if (!name || !exp) { alert('يرجى إدخال اسم المربي والخبرة.'); return; }
+        st.channels.filter(c => c.educatorId === ch.educatorId).forEach(c => { c.educatorName = name; c.exp = exp; c.bio = document.getElementById('edBio').value.trim(); });
+        st.videos.filter(v => st.channels.some(c => c.id === v.channelId && c.educatorId === ch.educatorId)).forEach(v => { v.uploader = name; });
+        saveState(st);
+        ['edName','edExp','edBio'].forEach(id => { document.getElementById(id).dataset.dirty = 'false'; });
+        document.getElementById('profileSaved').classList.remove('hidden');
+      }
+      function toggleLiveStatus() { const st = loadState(); const ch = currentChannel(st); if (!ch) return; ch.live = !ch.live; saveState(st); renderEducator(); }
+      function updateTopic() { const st = loadState(); const ch = currentChannel(st); const topic = document.getElementById('liveTopicInput').value.trim(); if (!ch) return; if (!topic) { alert('يرجى إدخال عنوان الحصة.'); return; } ch.liveTopic = topic; saveState(st); document.getElementById('liveTopicInput').dataset.dirty = 'false'; renderEducator(); }
+      function submitVideo(e) {
+        e.preventDefault();
+        const st = loadState();
+        const ch = currentChannel(st);
+        const title = document.getElementById('vidTitle').value.trim(); const duration = document.getElementById('vidDuration').value.trim();
+        if (!ch || !title || !duration) { alert('يرجى إدخال عنوان الدرس ومدته.'); return; }
+        st.videos.unshift({ id: makeId('v'), channelId: ch.id, title, duration, quality: document.getElementById('vidQuality').value, status: 'pending', uploader: ch.educatorName });
+        saveState(st);
+        e.target.reset();
+        renderEducator();
+      }
+      setupNavigation(["profile", "live", "upload"], "profile", renderEducator);
+    </script>
+</body>
+</html>
