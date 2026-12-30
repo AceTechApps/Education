@@ -14,7 +14,7 @@ Use `qarah_channels_v1` localStorage across pages and preserve previously saved 
 
 Keep the imported visual direction. Add only the views, source fields and shared playback logic necessary for functional prerecorded access. The live classroom/chat is still a browser-local simulation. No authentication, database, server, durable file uploading or cross-device synchronization is requested. Clearly distinguish real linked-video playback from sample metadata and simulated live services.
 
-Keep publication disabled and Education unchanged. Save review versions to the Manus-managed repository.
+Publish the current code to AceTechApps/Education and deploy a publicly accessible static website through GitHub Pages. Preserve the Manus-managed repository for the existing workspace; this external deployment does not switch its canonical repository or enable Manus automatic publication. GitHub Pages serves only the built pages and assets, not development files or credentials.
 
 ## Acceptance checks
 
@@ -23,4 +23,5 @@ Keep publication disabled and Education unchanged. Save review versions to the M
 - Existing favorites, following, registration, profile/EXP, chat, moderation and channel-creation tests continue to pass.
 - Student Recorded lessons view is hash-addressable and usable on desktop/mobile.
 - Preserve the original Qarah artwork and the latest headline.
-- Keep review/demo limitations accurate and publication off.
+- Verify the public GitHub Pages home, four role pages and relative assets over HTTPS; verify the deployed content matches the built version.
+- Keep review/demo limitations accurate; public hosting does not add authentication, shared student data or real live broadcasting.

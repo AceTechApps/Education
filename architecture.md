@@ -20,4 +20,8 @@ Each mutation reloads localStorage before writing and preserves unrelated fields
 
 ## Service boundaries
 
-No backend, authentication, durable media uploads or cross-device data sync. Linked media is fetched from its original provider; real videos have not been supplied. No unrelated footage is substituted for course titles. Live broadcasting and chat remain simulations. Public Education repository access was verified separately; do not change it. publishing.auto_publish stays false.
+No backend, authentication, durable media uploads or cross-device data sync. Linked media is fetched from its original provider; real videos have not been supplied. No unrelated footage is substituted for course titles. Live broadcasting and chat remain simulations. Public GitHub Pages hosting does not change these boundaries; educator and administrator pages are demonstration interfaces, not protected accounts.
+
+## Public deployment
+
+AceTechApps/Education contains the current source on main. Build the four-page static export with pnpm build and publish only dist to a dedicated gh-pages branch. Include an empty .nojekyll file to serve the prepared assets without Jekyll processing. GitHub Pages uses the branch root, serves the site over HTTPS and preserves the /Education/ project prefix through relative page and asset URLs. The existing Manus-managed repository remains canonical for the workspace, with publishing.auto_publish false; GitHub Pages is the separately authorized public host.
