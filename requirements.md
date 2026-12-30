@@ -1,27 +1,26 @@
-# Qarah Digital Academy — review import
+# Qarah Digital Academy — review build
 
 ## Approved scope
 
-Import `/home/ubuntu/upload/qarah_academy_multipage.zip` into a working, unpublished review build. Preserve the supplied Arabic RTL design, exact four page filenames, embedded academy logo, Channels structure, content and responsive layouts. Keep index.html as the role entry point linking student.html, educator.html and admin.html.
+Preserve the imported Arabic RTL design and four page filenames: index.html, student.html, educator.html and admin.html. Keep the owner's original Qarah artwork uncropped on the home page, the existing logo and role-entry cards, and the latest headline `نفتح آفاق التعلّم`.
 
-Students can browse channels, follow channels, maintain channel/subject/educator favorites and register for live classes. The live-class screen and chat remain browser-local demonstrations, not video streaming. Educators can edit their profile and EXP, control the demonstrated live status/topic and submit recorded-video metadata for administrative review. Administration can approve/reject video records, create channels and monitor demonstration sessions and registration counts.
+Students can browse/follow channels, maintain channel/subject/educator favorites, register for live classes and independently access prerecorded lessons. Provide a distinct Recorded lessons tab with approved-video listings, channel filter, title search and an embedded player. Recorded access never requires live enrollment, an active broadcast, favorites or following. Channel cards link to their recorded lessons. Pending and rejected records must never be shown or playable from the student interface, including an already-open player after approval is revoked.
 
-Use the existing `qarah_channels_v1` localStorage key across pages. Preserve valid existing data and refresh other open tabs when shared state changes. No server, database, real account authentication, durable file storage or cross-device synchronization is requested for this review import. Display clear Arabic review/demo context rather than implying these production services exist.
+Educators can edit profile/EXP, control the demonstrated live topic/status and submit recorded lessons for review, with an optional real MP4/WebM/OGV, YouTube or Vimeo source URL. Administration can preview a valid source, add/update source URLs on existing records, approve/reject videos, create channels and monitor registration counts. Approval controls student visibility; absence of a source is shown honestly as awaiting a video link, not fake playback. No actual course videos have been supplied with the task; do not substitute unrelated sample footage for the named lessons.
 
-## Implementation boundaries
+Use `qarah_channels_v1` localStorage across pages and preserve previously saved metadata, favorites and registrations. Existing records without URLs remain valid and editable. Stored source URLs are strictly validated and normalized; arbitrary embeds, javascript/data/blob URLs, unsupported protocols, credentials and unsafe internal paths are rejected. Actual video bytes are streamed from valid owner-supplied sources, not stored in localStorage. Provider availability is external to the academy.
 
-Preserve the original visual direction. Local asset bundling and small correctness fixes necessary for reliable navigation, safe text rendering and coherent channel-scoped interactions are allowed. No redesign or speculative production features. Preserve the supplied video metadata submission model rather than silently adding a real upload system.
+## Boundaries
 
-Display the owner's supplied `QarahRoundaboutwithSyriaHologobe.png` prominently on the academy home page above the role-entry cards. Use the original artwork unchanged and without cropping at its 4:3 aspect ratio, with responsive sizing, Arabic alternative text and a direct link to role selection. Preserve the logo and all role workflows.
+Keep the imported visual direction. Add only the views, source fields and shared playback logic necessary for functional prerecorded access. The live classroom/chat is still a browser-local simulation. No authentication, database, server, durable file uploading or cross-device synchronization is requested. Clearly distinguish real linked-video playback from sample metadata and simulated live services.
 
-Keep publication disabled. Verify GitHub authentication and access to AceTechApps/Education separately; do not overwrite, publish or push into that repository as part of this request. Keep the review project in Manus-managed storage. The delivered Preview is for the owner's review and approval.
+Keep publication disabled and Education unchanged. Save review versions to the Manus-managed repository.
 
 ## Acceptance checks
 
-- HTTP 200 for home and all three role pages and a valid route manifest.
-- Locally bundled styles and supplied logo load without Tailwind CDN dependency.
-- Persistent tests exercise page scripts, shared state, favorites/following, registration, channel-scoped chat, educator profile/EXP, metadata submission, administrative approval/rejection and channel creation.
-- Cross-page mutations preserve previously saved data and refresh on storage events.
-- Inputs render as text, not executable HTML; whitespace-only form values do not create records.
-- Clearly disclose sample data, local-only persistence and simulated broadcast/upload features.
-- Keep publication off and do not change Education's live site.
+- Home, all role pages, assets and route manifest return HTTP 200.
+- Targeted persistent tests cover approved-only listing/playback, no live-enrollment requirement, safe source parsing, source editing/submission, channel/title filters, missing-source states, moderation revocation and old-data compatibility.
+- Existing favorites, following, registration, profile/EXP, chat, moderation and channel-creation tests continue to pass.
+- Student Recorded lessons view is hash-addressable and usable on desktop/mobile.
+- Preserve the original Qarah artwork and the latest headline.
+- Keep review/demo limitations accurate and publication off.

@@ -27,9 +27,9 @@
       </nav>
     </div>
   </header>
-  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة ببيانات تجريبية — الحفظ داخل هذا المتصفح فقط. البث ورفع الفيديو تمثيليان، ولا توجد حسابات دخول فعلية.</aside>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة — الحفظ داخل هذا المتصفح فقط. البث المباشر تمثيلي، والدروس المسجلة تعمل عند إضافة روابط فيديو صحيحة. لا توجد حسابات دخول فعلية.</aside>
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
-    <section id="page-moderation" class="fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-4"><h2 class="text-2xl font-black text-[#064E3B]">طابور اعتماد الفيديوهات المسجلة</h2><div id="moderationList" class="space-y-3"></div></section>
+    <section id="page-moderation" class="fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-4"><h2 class="text-2xl font-black text-[#064E3B]">طابور اعتماد الفيديوهات المسجلة</h2><p class="text-sm text-slate-500">أضف رابط التسجيل وعاينه، ثم اعتمده لإتاحته للطلاب ضمن الدروس المسجلة.</p><div id="moderationList" class="space-y-3"></div><div id="adminVideoPreview" class="hidden rounded-xl bg-slate-950 p-3"></div></section>
     <section id="page-channels" class="hidden fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
       <form onsubmit="createChannel(event)" class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3">
         <h2 class="text-xl font-black text-[#064E3B]">إنشاء قناة تعليمية جديدة</h2>
@@ -54,6 +54,10 @@
           btn.className = id === p ? 'px-3.5 py-2 rounded-xl bg-emerald-500 text-white' : 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20';
         });
         if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
+        if (p !== 'moderation') {
+          clearRecordedMedia(document.getElementById('adminVideoPreview'));
+          document.getElementById('adminVideoPreview').classList.add('hidden');
+        }
         renderAdmin();
       }
       function renderAdmin() {
@@ -61,6 +65,7 @@
         document.getElementById('moderationList').innerHTML = st.videos.map(v => `
           <div class="p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3">
             <div><div class="font-extrabold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">المربي: ${escapeHtml(v.uploader)} • ${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div></div>
+            <div class="w-full flex flex-wrap items-center gap-2"><input id="video-source-${escapeHtml(v.id)}" value="${escapeHtml(v.sourceUrl || '')}" type="url" dir="ltr" aria-label="رابط التسجيل" placeholder="https://... (MP4 / YouTube / Vimeo)" class="w-full sm:flex-1 rounded-xl border px-3 py-2 text-xs" /><button onclick="saveAdminVideoSource(decodeURIComponent('${handlerValue(v.id)}'))" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">حفظ الرابط</button>${parseVideoSource(v.sourceUrl) ? `<button onclick="previewAdminVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="rounded-lg bg-sky-100 px-3 py-2 text-xs font-bold text-sky-900">معاينة</button>` : '<span class="text-xs text-amber-700">بانتظار رابط التسجيل</span>'}</div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${v.status === 'approved' ? 'معتمد' : v.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}</span>
               <button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'approved')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">اعتماد</button>
@@ -69,6 +74,18 @@
           </div>`).join('');
         document.getElementById('adminChannelsList').innerHTML = st.channels.map(c => `<div class="p-3 rounded-xl border"><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.subject)} • ${escapeHtml(c.educatorName)}</div></div>`).join('');
         document.getElementById('oversightList').innerHTML = st.channels.map(c => `<div class="p-4 rounded-2xl border bg-slate-50 space-y-1"><div class="text-xs font-bold ${c.live ? 'text-red-600' : 'text-slate-400'}">${c.live ? '● بث نشط' : 'متوقف'}</div><div class="font-black">${escapeHtml(c.name)}</div><div class="text-xs text-slate-600">الطلاب المسجلون: <strong>${c.registeredCount}</strong></div></div>`).join('');
+      }
+      function saveAdminVideoSource(id) {
+        const st = loadState(); const video = st.videos.find(v => v.id === id); if (!video) return false;
+        const raw = document.getElementById('video-source-' + id).value.trim(); const source = parseVideoSource(raw);
+        if (raw && !source) { alert('الرابط غير مدعوم. استخدم رابط HTTPS لفيديو MP4 / WebM أو YouTube / Vimeo.'); return false; }
+        const host = document.getElementById('adminVideoPreview');
+        if ((host.dataset.mediaKey || '').startsWith(id + ':')) { clearRecordedMedia(host); host.classList.add('hidden'); }
+        video.sourceUrl = source?.sourceUrl || ''; saveState(st); renderAdmin(); return true;
+      }
+      function previewAdminVideo(id) {
+        const video = loadState().videos.find(v => v.id === id); if (!video) return;
+        const host = document.getElementById('adminVideoPreview'); if (mountRecordedMedia(host, video)) host.classList.remove('hidden');
       }
       function setVidStatus(id, status) { const st = loadState(); const v = st.videos.find(x => x.id === id); if (v && ['approved', 'rejected'].includes(status)) v.status = status; saveState(st); renderAdmin(); }
       function createChannel(e) {

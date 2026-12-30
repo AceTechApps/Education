@@ -21,22 +21,40 @@
       </div>
       <nav class="flex flex-wrap items-center gap-2 text-xs font-bold">
         <button onclick="showPage('channels')" id="nav-channels" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white">القنوات</button>
+        <button onclick="showPage('recorded')" id="nav-recorded" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">الدروس المسجلة</button>
         <button onclick="showPage('favorites')" id="nav-favorites" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">المفضلة</button>
         <button onclick="showPage('live')" id="nav-live" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">الحصص المباشرة</button>
         <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">تبديل الدور</a>
       </nav>
     </div>
   </header>
-  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة ببيانات تجريبية — الحفظ داخل هذا المتصفح فقط. البث ورفع الفيديو تمثيليان، ولا توجد حسابات دخول فعلية.</aside>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة — الحفظ داخل هذا المتصفح فقط. البث المباشر تمثيلي، والدروس المسجلة تعمل عند إضافة روابط فيديو صحيحة. لا توجد حسابات دخول فعلية.</aside>
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
     <section id="page-channels" class="fade-in space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="text-2xl font-black text-[#0F2942]">استكشاف القنوات التعليمية</h2><p class="text-sm text-slate-500">أضف القناة أو المادة أو المربي إلى المفضلة، وسجّل في الحصص المباشرة.</p></div>
+        <div><h2 class="text-2xl font-black text-[#0F2942]">استكشاف القنوات التعليمية</h2><p class="text-sm text-slate-500">شاهد الدروس المسجلة، وتابع القنوات، أو سجّل في الحصص المباشرة.</p></div>
         <select id="subjectFilter" onchange="renderAll()" class="rounded-xl border bg-white px-3.5 py-2 text-sm font-bold">
           <option value="all">كل المواد</option><option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option><option value="الرياضيات">الرياضيات</option><option value="طرائق التدريس">طرائق التدريس</option>
         </select>
       </div>
       <div id="channelsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+    <section id="page-recorded" class="hidden fade-in space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 class="text-2xl font-black text-[#0F2942]">مكتبة الدروس المسجلة</h2><p class="text-sm text-slate-500 mt-1">تعلّم في أي وقت. مشاهدة الدروس المعتمدة لا تتطلب التسجيل في الحصص المباشرة.</p></div>
+        <span id="recordedCount" class="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900"></span>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <select id="recordedChannelFilter" onchange="renderRecorded()" aria-label="تصفية الدروس حسب القناة" class="w-full sm:w-auto rounded-xl border bg-white px-3 py-2 text-sm"><option value="all">كل القنوات</option></select>
+        <input id="recordedSearch" type="search" oninput="renderRecorded()" placeholder="ابحث عن درس مسجل..." aria-label="البحث عن درس مسجل" class="w-full sm:flex-1 rounded-xl border bg-white px-3 py-2 text-sm" />
+      </div>
+      <div id="recordedPlayerPanel" class="hidden rounded-2xl bg-slate-950 p-4 sm:p-6 text-white space-y-3">
+        <div class="flex items-start justify-between gap-3"><div><h3 id="recordedPlayerTitle" class="text-xl font-black"></h3><p id="recordedPlayerMeta" class="mt-1 text-sm text-sky-200"></p></div><button onclick="closeRecordedVideo()" class="rounded-xl border border-white/30 px-3 py-2 text-xs">إغلاق المشغل</button></div>
+        <div id="recordedPlayer" aria-label="مشغل الدرس المسجل"></div>
+        <p class="text-xs text-slate-400">التشغيل من مصدر الفيديو الأصلي. قد تخضع بعض المصادر لقيود التضمين أو الاتصال.</p>
+      </div>
+      <p id="recordedFeedback" role="status" class="text-sm text-amber-800"></p>
+      <div id="recordedVideosGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
     <section id="page-favorites" class="hidden fade-in space-y-6">
       <h2 class="text-2xl font-black text-[#0F2942]">مفضلتي (قنوات • مواد • مربون)</h2>
@@ -62,12 +80,13 @@
 <script src="assets/state.js"></script>
 <script>
       function showPage(p) {
-        ['channels', 'favorites', 'live'].forEach(id => {
+        ['channels', 'recorded', 'favorites', 'live'].forEach(id => {
           document.getElementById('page-' + id).classList.toggle('hidden', id !== p);
           const btn = document.getElementById('nav-' + id);
           btn.className = id === p ? 'px-3.5 py-2 rounded-xl bg-sky-500 text-white' : 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20';
         });
         if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
+        if (p !== 'recorded') closeRecordedVideo();
         renderAll();
       }
       function renderAll() {
@@ -107,7 +126,8 @@
                   ${isEnrolled ? '✓ مسجل في الحصة المباشرة' : 'تسجيل في الحصة المباشرة'}
                 </button>
                 ${isEnrolled && c.live ? `<button onclick="openLive(decodeURIComponent('${handlerValue(c.id)}'))" class="w-full py-2 rounded-xl border border-sky-200 text-sky-800 text-xs font-bold">الدخول إلى الحصة ←</button>` : ''}
-                ${vids.map(v => `<button onclick="reviewNotice()" class="w-full p-2 text-right rounded-lg bg-slate-50 text-xs text-slate-600">${escapeHtml(v.title)} • ${escapeHtml(v.duration)}</button>`).join('')}
+                <button onclick="openChannelRecordings(decodeURIComponent('${handlerValue(c.id)}'))" class="w-full py-2 rounded-xl bg-sky-100 text-sky-900 text-xs font-extrabold">الدروس المسجلة (${vids.length}) ←</button>
+                ${vids.map(v => `<button onclick="openRecordedVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="w-full p-2 text-right rounded-lg bg-slate-50 text-xs text-slate-600" ${parseVideoSource(v.sourceUrl) ? '' : 'disabled'}>${escapeHtml(v.title)} • ${parseVideoSource(v.sourceUrl) ? 'مشاهدة الدرس' : 'بانتظار رابط الفيديو'}</button>`).join('')}
               </div>
             </div>`;
         }).join('') || '<p class="text-sm text-slate-500">لا توجد قنوات لهذه المادة.</p>';
@@ -116,6 +136,7 @@
         document.getElementById('favSubjects').innerHTML = st.favorites.subjects.length ? st.favorites.subjects.map(s => `<span class="px-3 py-1.5 rounded-full bg-sky-100 text-sky-900">${escapeHtml(s)}</span>`).join('') : '<span class="text-slate-400">لا توجد مواد مفضلة.</span>';
         const favEdList = st.channels.filter(c => st.favorites.educators.includes(c.educatorId));
         document.getElementById('favEducators').innerHTML = favEdList.length ? favEdList.map(c => `<div class="p-2.5 rounded-xl bg-slate-50 border"><div class="font-bold">${escapeHtml(c.educatorName)}</div><div class="text-xs text-slate-500">${escapeHtml(c.exp)}</div></div>`).join('') : '<div class="text-slate-400">لا يوجد مربون مفضلون.</div>';
+        renderRecorded();
         const select = document.getElementById('liveChannelSelect');
         const chosen = select.value;
         const enrolled = st.channels.filter(c => st.enrolledLive.includes(c.id));
@@ -147,7 +168,54 @@
         input.value = '';
         renderAll();
       }
-      setupNavigation(["channels", "favorites", "live"], "channels", renderAll);
+      let selectedRecordedVideo = null;
+      function renderRecorded() {
+        const st = loadState(); const videos = approvedVideos(st);
+        const select = document.getElementById('recordedChannelFilter'); const previous = select.value;
+        select.innerHTML = '<option value="all">كل القنوات</option>' + st.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        select.value = st.channels.some(c => c.id === previous) ? previous : 'all';
+        const query = document.getElementById('recordedSearch').value.trim().toLocaleLowerCase('ar');
+        const list = videos.filter(v => (select.value === 'all' || v.channelId === select.value) && String(v.title || '').toLocaleLowerCase('ar').includes(query));
+        document.getElementById('recordedCount').textContent = list.length + ' درس معتمد';
+        document.getElementById('recordedVideosGrid').innerHTML = list.map(v => {
+          const ch = st.channels.find(c => c.id === v.channelId); const source = parseVideoSource(v.sourceUrl);
+          return `<article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap justify-between gap-2"><span class="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-900">${escapeHtml(ch.subject)}</span><span class="text-xs font-bold text-emerald-700">معتمد</span></div>
+            <h3 class="text-lg font-black text-[#0F2942]">${escapeHtml(v.title)}</h3>
+            <p class="text-xs text-slate-500">${escapeHtml(ch.name)} • ${escapeHtml(v.uploader || ch.educatorName)}</p>
+            <p class="text-xs text-slate-500">${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</p>
+            ${source ? `<button onclick="openRecordedVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="w-full rounded-xl bg-sky-700 px-3 py-2.5 text-sm font-bold text-white hover:bg-sky-800">مشاهدة الدرس المسجل ←</button>` : '<button disabled class="w-full rounded-xl bg-slate-100 px-3 py-2.5 text-sm font-bold text-slate-500">بانتظار إضافة رابط الفيديو</button><p class="text-xs text-slate-400">بيانات الدرس متاحة؛ يضيف المربي أو الإدارة رابط التسجيل لبدء المشاهدة.</p>'}
+          </article>`;
+        }).join('') || '<div class="rounded-2xl border bg-white p-6 text-sm text-slate-500">لا توجد دروس معتمدة مطابقة. تظهر التسجيلات هنا بعد اعتماد الإدارة.</div>';
+        if (selectedRecordedVideo) {
+          const video = videos.find(v => v.id === selectedRecordedVideo);
+          if (!video || !parseVideoSource(video.sourceUrl)) { closeRecordedVideo(); document.getElementById('recordedFeedback').textContent = 'هذا التسجيل لم يعد متاحاً للمشاهدة.'; }
+          else {
+            document.getElementById('recordedPlayerTitle').textContent = video.title;
+            document.getElementById('recordedPlayerMeta').textContent = st.channels.find(c => c.id === video.channelId).name + ' • ' + (video.duration || '');
+            mountRecordedMedia(document.getElementById('recordedPlayer'), video);
+          }
+        }
+      }
+      function openChannelRecordings(channelId) {
+        showPage('recorded'); document.getElementById('recordedSearch').value = '';
+        document.getElementById('recordedChannelFilter').value = channelId; renderRecorded();
+      }
+      function openRecordedVideo(id) {
+        const video = approvedVideos(loadState()).find(v => v.id === id);
+        if (!video || !parseVideoSource(video.sourceUrl)) { document.getElementById('recordedFeedback').textContent = 'هذا التسجيل غير متاح حالياً أو لم يضف رابط الفيديو بعد.'; return false; }
+        selectedRecordedVideo = id; showPage('recorded');
+        document.getElementById('recordedFeedback').textContent = '';
+        document.getElementById('recordedPlayerPanel').classList.remove('hidden');
+        document.getElementById('recordedPlayerPanel').scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        return true;
+      }
+      function closeRecordedVideo() {
+        selectedRecordedVideo = null;
+        clearRecordedMedia(document.getElementById('recordedPlayer'));
+        document.getElementById('recordedPlayerPanel').classList.add('hidden');
+      }
+      setupNavigation(["channels", "recorded", "favorites", "live"], "channels", renderAll);
     </script>
 </body>
 </html>

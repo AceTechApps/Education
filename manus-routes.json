@@ -3,6 +3,7 @@
     { "path": "/", "title": "أكاديمية قارة الرقمية — بوابة الدخول" },
     { "path": "/index.html", "title": "اختيار الدور" },
     { "path": "/student.html", "title": "واجهة الطالب" },
+    { "path": "/student.html#recorded", "title": "مكتبة الدروس المسجلة" },
     { "path": "/student.html#favorites", "title": "مفضلة الطالب" },
     { "path": "/student.html#live", "title": "الحصص المباشرة" },
     { "path": "/educator.html", "title": "واجهة المربي والخبرة" },

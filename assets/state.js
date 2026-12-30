@@ -75,11 +75,79 @@ const CHANNELS_KEY = 'qarah_channels_v1';
     else { st.enrolledLive.push(channelId); ch.registeredCount += 1; }
     saveState(st); return st;
   }
-  function reviewNotice() { alert('نسخة مراجعة: هذا سجل درس تجريبي، وليس ملف فيديو مرفوعاً. ربط الملفات والبث الفعلي يحتاج خدمة مستقلة.'); }
+
   function setupNavigation(pages, fallback, render) {
     function restore() { const p = location.hash.slice(1); showPage(pages.includes(p) ? p : fallback); }
     window.addEventListener('hashchange', restore);
     window.addEventListener('storage', event => { if (event.key === CHANNELS_KEY || event.key === null) render(); });
     window.addEventListener('pageshow', render);
     restore();
+  }
+
+  function parseVideoSource(value) {
+    const raw = String(value || '').trim();
+    if (!raw || /[\u0000-\u001f\u007f\\]/.test(raw)) return null;
+    if (/^(?:\/?assets\/)/.test(raw)) {
+      if (raw.includes('..') || /%2e|%2f|%5c/i.test(raw) || !/\.(mp4|webm|ogv)(?:[?#]|$)/i.test(raw)) return null;
+      return { type: 'video', url: raw, sourceUrl: raw };
+    }
+    let u; try { u = new URL(raw); } catch (e) { return null; }
+    if (u.protocol !== 'https:' || u.username || u.password) return null;
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    let id;
+    if (host === 'youtu.be') id = u.pathname.split('/')[1];
+    else if (['youtube.com','m.youtube.com','youtube-nocookie.com'].includes(host)) {
+      if (u.pathname === '/watch') id = u.searchParams.get('v');
+      else if (/^\/(embed|shorts|live)\//.test(u.pathname)) id = u.pathname.split('/')[2];
+    }
+    if (id != null) {
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+      return { type: 'youtube', url: 'https://www.youtube-nocookie.com/embed/' + id, sourceUrl: 'https://www.youtube.com/watch?v=' + id };
+    }
+    if (['youtu.be','youtube.com','m.youtube.com','youtube-nocookie.com'].includes(host)) return null;
+    if (['vimeo.com','player.vimeo.com'].includes(host)) {
+      id = u.pathname.split('/').filter(Boolean).pop();
+      if (!/^\d{1,12}$/.test(id || '')) return null;
+      return { type: 'vimeo', url: 'https://player.vimeo.com/video/' + id, sourceUrl: 'https://vimeo.com/' + id };
+    }
+    if (!/\.(mp4|webm|ogv)$/i.test(u.pathname)) return null;
+    return { type: 'video', url: u.href, sourceUrl: u.href };
+  }
+  function approvedVideos(st) {
+    return st.videos.filter(v => v.status === 'approved' && st.channels.some(c => c.id === v.channelId));
+  }
+  function clearRecordedMedia(container) {
+    for (const media of container.querySelectorAll('video')) {
+      media.pause();
+      media.removeAttribute('src');
+      for (const source of media.querySelectorAll('source')) source.removeAttribute('src');
+      media.load();
+    }
+    for (const frame of container.querySelectorAll('iframe')) frame.src = 'about:blank';
+    container.replaceChildren(); container.dataset.mediaKey = '';
+  }
+  function mountRecordedMedia(container, video) {
+    const source = parseVideoSource(video.sourceUrl);
+    if (!source) { clearRecordedMedia(container); return false; }
+    const key = video.id + ':' + source.url;
+    if (container.dataset.mediaKey === key && container.firstElementChild) return true;
+    clearRecordedMedia(container); container.dataset.mediaKey = key;
+    let element;
+    if (source.type === 'video') {
+      element = document.createElement('video'); element.controls = true;
+      element.preload = 'metadata'; element.setAttribute('playsinline', '');
+      element.className = 'block w-full aspect-video rounded-xl bg-black';
+      element.addEventListener('error', () => {
+        const message = document.createElement('p'); message.className = 'p-3 text-sm text-amber-200';
+        message.textContent = 'تعذر تشغيل الفيديو. يرجى التحقق من الرابط أو توفر الملف لدى المصدر.';
+        if (!container.querySelector('p')) container.append(message);
+      });
+    } else {
+      element = document.createElement('iframe'); element.title = video.title || 'مشغل الدرس المسجل';
+      element.className = 'block w-full aspect-video rounded-xl border-0 bg-black';
+      element.allow = 'fullscreen; picture-in-picture; encrypted-media';
+      element.setAttribute('allowfullscreen', ''); element.referrerPolicy = 'strict-origin-when-cross-origin';
+    }
+    element.src = source.url;
+    container.append(element); return true;
   }

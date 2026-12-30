@@ -27,7 +27,7 @@
       </nav>
     </div>
   </header>
-  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة ببيانات تجريبية — الحفظ داخل هذا المتصفح فقط. البث ورفع الفيديو تمثيليان، ولا توجد حسابات دخول فعلية.</aside>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة — الحفظ داخل هذا المتصفح فقط. البث المباشر تمثيلي، والدروس المسجلة تعمل عند إضافة روابط فيديو صحيحة. لا توجد حسابات دخول فعلية.</aside>
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
     <label class="block text-sm font-bold text-amber-900">قناة المربي في نسخة المراجعة <select id="educatorChannelSelect" onchange="renderEducator()" class="mt-2 block w-full rounded-xl border bg-white px-3 py-2"></select></label>
     <section id="page-profile" class="fade-in bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
@@ -50,13 +50,14 @@
     </section>
     <section id="page-upload" class="hidden fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
       <form onsubmit="submitVideo(event)" class="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
-        <h2 class="text-xl font-black text-[#451A03]">رفع فيديو مسجل لإضافته للقناة</h2><p class="text-xs text-slate-500">في نسخة المراجعة يتم إرسال بيانات الدرس فقط، دون رفع ملف فيديو فعلي.</p>
+        <h2 class="text-xl font-black text-[#451A03]">رفع فيديو مسجل لإضافته للقناة</h2><p class="text-xs text-slate-500">أضف رابط فيديو MP4 / WebM أو YouTube / Vimeo ليتمكن الطلاب من مشاهدته بعد الاعتماد. لا يتم رفع ملفات فيديو إلى هذه النسخة.</p>
         <input id="vidTitle" required placeholder="عنوان الدرس المسجل..." class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
         <input id="vidDuration" required placeholder="المدة (مثال: 11 د)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <label class="block text-xs font-bold text-slate-600">رابط الفيديو المسجل<input id="vidSourceUrl" type="url" placeholder="https://..." dir="ltr" class="mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm" /><span class="mt-1 block font-normal text-slate-500">اختياري لحفظ البيانات؛ يلزم رابط صحيح لتفعيل المشاهدة.</span></label>
         <select id="vidQuality" class="w-full rounded-xl border px-3.5 py-2.5 text-sm bg-white"><option>240p / PDF (موفر)</option><option>240p / صوت فقط</option></select>
         <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 rounded-xl text-sm">إرسال الفيديو لمراجعة الإدارة</button>
       </form>
-      <div class="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-3"><h3 class="text-lg font-black text-[#451A03]">فيديوهاتك المرفوعة وحالتها</h3><div id="myVideosList" class="space-y-2 text-sm"></div></div>
+      <div class="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-3"><h3 class="text-lg font-black text-[#451A03]">فيديوهاتك المرفوعة وحالتها</h3><div id="myVideosList" class="space-y-2 text-sm"></div><div id="educatorVideoPreview" class="hidden rounded-xl bg-slate-950 p-3"></div></div>
     </section>
   </main>
   <footer class="bg-[#451A03] text-amber-200 text-xs py-3.5 text-center">أكاديمية قارة الرقمية — واجهة المربي</footer>
@@ -70,6 +71,10 @@
           btn.className = id === p ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-white' : 'px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20';
         });
         if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
+        if (p !== 'upload') {
+          clearRecordedMedia(document.getElementById('educatorVideoPreview'));
+          document.getElementById('educatorVideoPreview').classList.add('hidden');
+        }
         renderEducator();
       }
       function currentChannel(st) { return st.channels.find(c => c.id === document.getElementById('educatorChannelSelect').value) || st.channels[0]; }
@@ -81,6 +86,10 @@
         select.value = st.channels.some(c => c.id === previous) ? previous : (st.channels[0]?.id || '');
         const ch = currentChannel(st); if (!ch) return;
         const channelChanged = hydratedChannel !== ch.id;
+        if (channelChanged) {
+          clearRecordedMedia(document.getElementById('educatorVideoPreview'));
+          document.getElementById('educatorVideoPreview').classList.add('hidden');
+        }
         for (const [id, value] of [['edName', ch.educatorName], ['edExp', ch.exp], ['edBio', ch.bio], ['liveTopicInput', ch.liveTopic]]) {
           const input = document.getElementById(id);
           if (channelChanged || input.dataset.dirty !== 'true') {
@@ -95,7 +104,7 @@
         document.getElementById('registeredStudentsBox').textContent = `عدد الطلاب المسجلين في قناتك (${ch.name}): ${ch.registeredCount} طالباً`;
         document.getElementById('myVideosList').innerHTML = st.videos.filter(v => v.channelId === ch.id).map(v => `
           <div class="p-3 rounded-xl border flex items-center justify-between">
-            <div><div class="font-bold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div></div>
+            <div><div class="font-bold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div>${parseVideoSource(v.sourceUrl) ? `<button onclick="previewEducatorVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="mt-2 text-xs font-bold text-amber-800">معاينة التسجيل ←</button>` : '<p class="mt-1 text-xs text-slate-400">بانتظار رابط الفيديو</p>'}</div>
             <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${v.status === 'approved' ? 'معتمد' : v.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}</span>
           </div>`).join('');
       }
@@ -119,10 +128,17 @@
         const ch = currentChannel(st);
         const title = document.getElementById('vidTitle').value.trim(); const duration = document.getElementById('vidDuration').value.trim();
         if (!ch || !title || !duration) { alert('يرجى إدخال عنوان الدرس ومدته.'); return; }
-        st.videos.unshift({ id: makeId('v'), channelId: ch.id, title, duration, quality: document.getElementById('vidQuality').value, status: 'pending', uploader: ch.educatorName });
+        const rawSource = document.getElementById('vidSourceUrl').value.trim(); const source = parseVideoSource(rawSource);
+        if (rawSource && !source) { alert('الرابط غير مدعوم. استخدم رابط HTTPS لفيديو MP4 / WebM أو YouTube / Vimeo.'); return; }
+        st.videos.unshift({ id: makeId('v'), channelId: ch.id, title, duration, sourceUrl: source?.sourceUrl || '', quality: document.getElementById('vidQuality').value, status: 'pending', uploader: ch.educatorName });
         saveState(st);
         e.target.reset();
         renderEducator();
+      }
+      function previewEducatorVideo(id) {
+        const st = loadState(); const ch = currentChannel(st); const video = st.videos.find(v => v.id === id && v.channelId === ch?.id);
+        if (!video) return; const host = document.getElementById('educatorVideoPreview');
+        if (mountRecordedMedia(host, video)) host.classList.remove('hidden');
       }
       setupNavigation(["profile", "live", "upload"], "profile", renderEducator);
     </script>
