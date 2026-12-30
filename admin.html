@@ -8,13 +8,14 @@
   <link href="assets/styles.css" rel="stylesheet" />
   <link href="assets/fonts.css" rel="stylesheet" />
   <style>
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
     body { margin: 0; background: #F8FAFC; color: #0F172A; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-emerald-50/40">
+<body data-role="admin" class="min-h-screen flex flex-col bg-emerald-50/40">
   <header class="bg-[#064E3B] text-white sticky top-0 z-30 border-b-4 border-emerald-400 shadow">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300 shadow shrink-0" />        <div><div class="text-xs text-emerald-300 font-bold">واجهة المدير المستقلة (Admin)</div><h1 class="text-lg font-black">أكاديمية قارة الرقمية</h1></div>
@@ -22,13 +23,18 @@
       <nav class="flex flex-wrap items-center gap-2 text-xs font-bold">
         <button onclick="showPage('moderation')" id="nav-moderation" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-white">مراجعة الفيديوهات</button>
         <button onclick="showPage('channels')" id="nav-channels" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">إدارة القنوات</button>
-        <button onclick="showPage('oversight')" id="nav-oversight" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">مراقبة البث</button>
-        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">تبديل الدور</a>
+        <button onclick="showPage('oversight')" id="nav-oversight" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">مراقبة الجلسات</button>
+        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">اختيار الواجهة</a>
       </nav>
     </div>
   </header>
-  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة — الحفظ داخل هذا المتصفح فقط. البث المباشر تمثيلي، والدروس المسجلة تعمل عند إضافة روابط فيديو صحيحة. لا توجد حسابات دخول فعلية.</aside>
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة بحسابات فعلية وحفظ مركزي في حسابك. تنسيق الجلسات والأسئلة لا يوفّر مؤتمرات فيديو. بيانات الدروس النموذجية ليست تسجيلات فعلية.</aside>
+  <div class="max-w-7xl w-full mx-auto px-4 pt-4 space-y-3">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-bold"><span id="authStatus" role="status">جارٍ التحقق من الحساب…</span><button id="authLogin" onclick="AcademyAPI.login('admin')" class="rounded-xl border bg-white px-3 py-2">تسجيل الدخول عبر Manus</button><button id="authLogout" hidden onclick="AcademyAPI.logout()" class="rounded-xl border bg-white px-3 py-2">تسجيل الخروج</button><button onclick="exportLegacyBackup()" class="rounded-xl border bg-white px-3 py-2">تصدير النسخة المحلية القديمة</button><button onclick="importLegacyPreferences()" class="rounded-xl border bg-white px-3 py-2">استيراد تفضيلاتي القديمة فقط</button></div>
+    <p id="academyFeedback" role="status" aria-live="polite" class="text-sm text-slate-600"></p>
+    <section id="authGate" class="rounded-2xl border bg-white p-6 space-y-3"><h2 class="text-xl font-black">الوصول الآمن إلى الأكاديمية</h2><p id="authGateMessage" class="text-sm text-slate-600">جارٍ تأكيد الهوية والصلاحيات من الخادم…</p><div class="flex flex-wrap gap-2"><button onclick="AcademyAPI.refresh()" class="rounded-xl border px-3 py-2 text-sm">إعادة التحقق</button><button id="requestEducatorAccess" hidden onclick="AcademyAPI.requestEducator()" class="rounded-xl border px-3 py-2 text-sm">طلب اعتماد الوصول كمربي</button><a href="student.html" class="rounded-xl border px-3 py-2 text-sm">واجهة الطالب</a><a href="index.html" class="rounded-xl border px-3 py-2 text-sm">العودة إلى البوابة</a></div></section>
+  </div>
+  <main id="protectedContent" hidden class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
     <section id="page-moderation" class="fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-4"><h2 class="text-2xl font-black text-[#064E3B]">طابور اعتماد الفيديوهات المسجلة</h2><p class="text-sm text-slate-500">أضف رابط التسجيل وعاينه، ثم اعتمده لإتاحته للطلاب ضمن الدروس المسجلة.</p><div id="moderationList" class="space-y-3"></div><div id="adminVideoPreview" class="hidden rounded-xl bg-slate-950 p-3"></div></section>
     <section id="page-channels" class="hidden fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
       <form onsubmit="createChannel(event)" class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3">
@@ -37,17 +43,21 @@
         <input id="chSubject" required placeholder="المادة (مثال: العلوم، اللغة العربية)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
         <input id="chEducator" required placeholder="اسم المربي المسؤول..." class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
         <input id="chExp" required placeholder="الخبرة (مثال: 10 سنوات خبرة)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+        <label class="block text-xs font-bold text-slate-600">إسناد القناة إلى حساب معتمد<select id="chOwner" class="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm"><option value="">غير مسندة حالياً</option></select></label>
         <button class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-2.5 rounded-xl text-sm">إضافة القناة</button>
       </form>
-      <div class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-2"><h3 class="text-lg font-black text-[#064E3B]">القنوات الحالية</h3><div id="adminChannelsList" class="space-y-2 text-sm"></div></div>
+      <div class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-2"><h3 class="text-lg font-black text-[#064E3B]">القنوات الحالية</h3><div id="adminChannelsList" class="space-y-2 text-sm"></div><h3 class="text-lg font-black text-[#064E3B] pt-4">طلبات اعتماد المربين</h3><div id="roleRequestsList" class="space-y-2 text-sm"></div></div>
     </section>
-    <section id="page-oversight" class="hidden fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3"><h2 class="text-2xl font-black text-[#064E3B]">مراقبة البث المباشر والطلاب المسجلين</h2><div id="oversightList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div></section>
+    <section id="page-oversight" class="hidden fade-in bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm space-y-3"><h2 class="text-2xl font-black text-[#064E3B]">مراقبة تنسيق الجلسات والطلاب المسجلين</h2><div id="oversightList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div></section>
   </main>
   <footer class="bg-[#064E3B] text-emerald-200 text-xs py-3.5 text-center">أكاديمية قارة الرقمية — واجهة الإدارة</footer>
 
+<script src="assets/backend-config.js"></script>
+<script src="assets/api.js"></script>
 <script src="assets/state.js"></script>
 <script>
-      function showPage(p) {
+      function showPage(p, refresh = true) {
+        if (!AcademyAPI.isReady()) return;
         ['moderation', 'channels', 'oversight'].forEach(id => {
           document.getElementById('page-' + id).classList.toggle('hidden', id !== p);
           const btn = document.getElementById('nav-' + id);
@@ -59,43 +69,52 @@
           document.getElementById('adminVideoPreview').classList.add('hidden');
         }
         renderAdmin();
+        if (refresh) AcademyAPI.refresh();
       }
+      function educatorUsers(st) { return st.users.filter(u => ['educator', 'admin'].includes(u.role)); }
+      function ownerOptions(st, selected = '') { return '<option value="">غير مسندة</option>' + educatorUsers(st).map(u => `<option value="${escapeHtml(u.id)}" ${u.id === selected ? 'selected' : ''}>${escapeHtml(u.name)} — ${u.role === 'admin' ? 'مدير' : 'مربي'}</option>`).join(''); }
       function renderAdmin() {
-        const st = loadState();
+        if (!AcademyAPI.isReady()) return; const st = loadState(); syncAcademyPlayers(st);
+        const edits = new Map([...document.querySelectorAll('#moderationList input[data-dirty="true"]')].map(input => [input.id, input.value]));
         document.getElementById('moderationList').innerHTML = st.videos.map(v => `
           <div class="p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3">
             <div><div class="font-extrabold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">المربي: ${escapeHtml(v.uploader)} • ${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div></div>
-            <div class="w-full flex flex-wrap items-center gap-2"><input id="video-source-${escapeHtml(v.id)}" value="${escapeHtml(v.sourceUrl || '')}" type="url" dir="ltr" aria-label="رابط التسجيل" placeholder="https://... (MP4 / YouTube / Vimeo)" class="w-full sm:flex-1 rounded-xl border px-3 py-2 text-xs" /><button onclick="saveAdminVideoSource(decodeURIComponent('${handlerValue(v.id)}'))" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">حفظ الرابط</button>${parseVideoSource(v.sourceUrl) ? `<button onclick="previewAdminVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="rounded-lg bg-sky-100 px-3 py-2 text-xs font-bold text-sky-900">معاينة</button>` : '<span class="text-xs text-amber-700">بانتظار رابط التسجيل</span>'}</div>
+            <div class="w-full flex flex-wrap items-center gap-2"><input id="video-source-${escapeHtml(v.id)}" value="${escapeHtml(edits.get('video-source-' + v.id) ?? v.sourceUrl ?? '')}" oninput="this.dataset.dirty='true'" data-dirty="${edits.has('video-source-' + v.id)}" type="url" dir="ltr" aria-label="رابط التسجيل" placeholder="https://... (MP4 / YouTube / Vimeo)" class="w-full sm:flex-1 rounded-xl border px-3 py-2 text-xs" /><button onclick="saveAdminVideoSource(decodeURIComponent('${handlerValue(v.id)}'))" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-white">حفظ الرابط</button>${hasVideoSource(v) ? `<button onclick="previewAdminVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="rounded-lg bg-sky-100 px-3 py-2 text-xs font-bold text-sky-900">معاينة</button>` : '<span class="text-xs text-amber-700">بيانات نموذجية — بانتظار مصدر التسجيل</span>'}${v.hasUpload || v.uploadId ? '<span class="text-xs text-slate-500">ملف مرفوع خاص؛ لا يظهر رابط التخزين في بيانات الصفحة.</span>' : ''}</div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${v.status === 'approved' ? 'معتمد' : v.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}</span>
-              <button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'approved')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">اعتماد</button>
-              <button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'rejected')" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">رفض</button>
+              <button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'approved')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">اعتماد</button><button onclick="setVidStatus(decodeURIComponent('${handlerValue(v.id)}'),'rejected')" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">رفض / سحب الاعتماد</button>
             </div>
-          </div>`).join('');
-        document.getElementById('adminChannelsList').innerHTML = st.channels.map(c => `<div class="p-3 rounded-xl border"><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.subject)} • ${escapeHtml(c.educatorName)}</div></div>`).join('');
-        document.getElementById('oversightList').innerHTML = st.channels.map(c => `<div class="p-4 rounded-2xl border bg-slate-50 space-y-1"><div class="text-xs font-bold ${c.live ? 'text-red-600' : 'text-slate-400'}">${c.live ? '● بث نشط' : 'متوقف'}</div><div class="font-black">${escapeHtml(c.name)}</div><div class="text-xs text-slate-600">الطلاب المسجلون: <strong>${c.registeredCount}</strong></div></div>`).join('');
+          </div>`).join('') || '<p class="text-sm text-slate-500">لا توجد تسجيلات للمراجعة بعد.</p>';
+        const select = document.getElementById('chOwner'); const previous = select.value; select.innerHTML = ownerOptions(st, previous);
+        document.getElementById('adminChannelsList').innerHTML = st.channels.map(c => `<div class="p-3 rounded-xl border space-y-2"><div class="font-bold">${escapeHtml(c.name)}</div><div class="text-xs text-slate-500">${escapeHtml(c.subject)} • ${escapeHtml(c.educatorName)}</div><label class="block text-xs">صاحب القناة<select id="channel-owner-${escapeHtml(c.id)}" class="mt-1 w-full rounded-xl border bg-white px-3 py-2">${ownerOptions(st, c.ownerUserId)}</select></label><button onclick="assignChannelOwner(decodeURIComponent('${handlerValue(c.id)}'))" class="rounded-lg bg-emerald-700 text-white px-3 py-2 text-xs">حفظ الإسناد</button></div>`).join('') || '<p class="text-slate-500">لا توجد قنوات بعد. أنشئ قناة ثم اسندها إلى حساب مربي معتمد.</p>';
+        document.getElementById('roleRequestsList').innerHTML = st.roleRequests.map(r => { const user = st.users.find(u => u.id === r.userId); return `<div class="rounded-xl border p-3 space-y-2"><strong>${escapeHtml(r.name || r.userName || user?.name || 'طلب اعتماد مربي')}</strong><p>${escapeHtml(r.status)}</p>${r.status === 'pending' ? `<div class="flex gap-2"><button onclick="reviewRoleRequest(decodeURIComponent('${handlerValue(r.id)}'),'approved')" class="rounded-lg bg-emerald-600 text-white px-3 py-2">اعتماد</button><button onclick="reviewRoleRequest(decodeURIComponent('${handlerValue(r.id)}'),'rejected')" class="rounded-lg bg-red-600 text-white px-3 py-2">رفض</button></div>` : ''}</div>`; }).join('') || '<p class="text-slate-500">لا توجد طلبات اعتماد مربين.</p>';
+        document.getElementById('oversightList').innerHTML = st.channels.map(c => `<div class="p-4 rounded-2xl border bg-slate-50 space-y-1"><div class="text-xs font-bold ${c.live ? 'text-red-600' : 'text-slate-400'}">${c.live ? '● جلسة تنسيق نشطة' : 'متوقفة'}</div><div class="font-black">${escapeHtml(c.name)}</div><div class="text-xs text-slate-600">المسجلون: <strong>${c.registeredCount}</strong> • الحضور: <strong>${Number(c.attendanceCount) || 0}</strong></div><p class="text-xs text-slate-500">${escapeHtml(c.liveTopic)}</p></div>`).join('') || '<p class="text-slate-500">لا توجد جلسات أو قنوات للمراقبة.</p>';
       }
-      function saveAdminVideoSource(id) {
-        const st = loadState(); const video = st.videos.find(v => v.id === id); if (!video) return false;
-        const raw = document.getElementById('video-source-' + id).value.trim(); const source = parseVideoSource(raw);
-        if (raw && !source) { alert('الرابط غير مدعوم. استخدم رابط HTTPS لفيديو MP4 / WebM أو YouTube / Vimeo.'); return false; }
-        const host = document.getElementById('adminVideoPreview');
-        if ((host.dataset.mediaKey || '').startsWith(id + ':')) { clearRecordedMedia(host); host.classList.add('hidden'); }
-        video.sourceUrl = source?.sourceUrl || ''; saveState(st); renderAdmin(); return true;
+      async function saveAdminVideoSource(id) {
+        const video = loadState().videos.find(v => v.id === id); if (!video) return false;
+        const input = document.getElementById('video-source-' + id); const raw = input.value.trim(); const source = parseVideoSource(raw);
+        if (raw && (!source || !raw.startsWith('https://'))) { AcademyAPI.feedback('الرابط غير مدعوم. استخدم HTTPS لفيديو MP4 / WebM / OGV أو YouTube / Vimeo.'); return false; }
+        const result = await AcademyAPI.action('/api/videos/' + encodeURIComponent(id), { method: 'PATCH', body: { sourceUrl: source?.sourceUrl || '' } }, 'تم تحديث المصدر. أي تغيير في المصدر يعيد التسجيل إلى المراجعة.');
+        if (result) { const updated = document.getElementById('video-source-' + id); if (updated) updated.dataset.dirty = 'false'; renderAdmin(); } return !!result;
       }
-      function previewAdminVideo(id) {
-        const video = loadState().videos.find(v => v.id === id); if (!video) return;
-        const host = document.getElementById('adminVideoPreview'); if (mountRecordedMedia(host, video)) host.classList.remove('hidden');
+      async function previewAdminVideo(id) { const video = loadState().videos.find(v => v.id === id); if (!video) return false; return requestVideoPlayback(document.getElementById('adminVideoPreview'), video); }
+      async function setVidStatus(id, status) {
+        if (!loadState().videos.some(v => v.id === id) || !['approved', 'rejected'].includes(status)) return false;
+        return AcademyAPI.action('/api/videos/' + encodeURIComponent(id) + '/status', { method: 'PATCH', body: { status } }, status === 'approved' ? 'تم اعتماد التسجيل من الخادم.' : 'تم رفض التسجيل أو سحب اعتماده من الخادم.');
       }
-      function setVidStatus(id, status) { const st = loadState(); const v = st.videos.find(x => x.id === id); if (v && ['approved', 'rejected'].includes(status)) v.status = status; saveState(st); renderAdmin(); }
-      function createChannel(e) {
+      async function assignChannelOwner(id) {
+        const educatorId = document.getElementById('channel-owner-' + id)?.value || null;
+        return AcademyAPI.action('/api/channels/' + encodeURIComponent(id) + '/owner', { method: 'PATCH', body: { educatorId } }, 'تم تحديث إسناد القناة إلى الحساب المعتمد.');
+      }
+      async function reviewRoleRequest(id, status) {
+        if (!['approved', 'rejected'].includes(status)) return false;
+        return AcademyAPI.action('/api/role-requests/' + encodeURIComponent(id), { method: 'PATCH', body: { status } }, 'تمت مراجعة طلب اعتماد المربي.');
+      }
+      async function createChannel(e) {
         e.preventDefault();
-        const st = loadState();
-        if (['chName','chSubject','chEducator','chExp'].some(id => !document.getElementById(id).value.trim())) { alert('يرجى إكمال بيانات القناة.'); return; }
-        st.channels.push({ id: makeId('ch'), name: document.getElementById('chName').value.trim(), subject: document.getElementById('chSubject').value.trim(), educatorId: makeId('ed'), educatorName: document.getElementById('chEducator').value.trim(), exp: document.getElementById('chExp').value.trim(), bio: 'قناة تعليمية جديدة ضمن أكاديمية قارة الرقمية.', live: false, liveTopic: 'بانتظار جدولة أول حصة مباشرة', registeredCount: 0, rating: '5.0' });
-        saveState(st);
-        e.target.reset();
-        renderAdmin();
+        if (['chName','chSubject','chEducator','chExp'].some(id => !document.getElementById(id).value.trim())) { AcademyAPI.feedback('يرجى إكمال بيانات القناة.'); return false; }
+        const body = { name: document.getElementById('chName').value.trim(), subject: document.getElementById('chSubject').value.trim(), educatorName: document.getElementById('chEducator').value.trim(), exp: document.getElementById('chExp').value.trim(), educatorId: document.getElementById('chOwner').value || null };
+        const result = await AcademyAPI.action('/api/channels', { method: 'POST', body }, 'تم إنشاء القناة وحفظها مركزياً.'); if (result) e.target.reset(); return !!result;
       }
       setupNavigation(["moderation", "channels", "oversight"], "moderation", renderAdmin);
     </script>

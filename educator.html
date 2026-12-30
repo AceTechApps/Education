@@ -8,28 +8,35 @@
   <link href="assets/styles.css" rel="stylesheet" />
   <link href="assets/fonts.css" rel="stylesheet" />
   <style>
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
     body { margin: 0; background: #F8FAFC; color: #0F172A; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-amber-50/40">
+<body data-role="educator" class="min-h-screen flex flex-col bg-amber-50/40">
   <header class="bg-[#451A03] text-white sticky top-0 z-30 border-b-4 border-amber-500 shadow">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300 shadow shrink-0" />        <div><div class="text-xs text-amber-300 font-bold">واجهة المربي / المعلم المستقلة</div><h1 class="text-lg font-black">أكاديمية قارة الرقمية</h1></div>
       </div>
       <nav class="flex flex-wrap items-center gap-2 text-xs font-bold">
         <button onclick="showPage('profile')" id="nav-profile" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white">الملف والخبرة (EXP)</button>
-        <button onclick="showPage('live')" id="nav-live" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">إدارة البث المباشر</button>
+        <button onclick="showPage('live')" id="nav-live" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">إدارة تنسيق الجلسات</button>
         <button onclick="showPage('upload')" id="nav-upload" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20">رفع فيديو مسجل</button>
-        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">تبديل الدور</a>
+        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-white/25 hover:bg-white/10">اختيار الواجهة</a>
       </nav>
     </div>
   </header>
-  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة — الحفظ داخل هذا المتصفح فقط. البث المباشر تمثيلي، والدروس المسجلة تعمل عند إضافة روابط فيديو صحيحة. لا توجد حسابات دخول فعلية.</aside>
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
-    <label class="block text-sm font-bold text-amber-900">قناة المربي في نسخة المراجعة <select id="educatorChannelSelect" onchange="renderEducator()" class="mt-2 block w-full rounded-xl border bg-white px-3 py-2"></select></label>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة بحسابات فعلية وحفظ مركزي في حسابك. تنسيق الجلسات والأسئلة لا يوفّر مؤتمرات فيديو. بيانات الدروس النموذجية ليست تسجيلات فعلية.</aside>
+  <div class="max-w-7xl w-full mx-auto px-4 pt-4 space-y-3">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-bold"><span id="authStatus" role="status">جارٍ التحقق من الحساب…</span><button id="authLogin" onclick="AcademyAPI.login('educator')" class="rounded-xl border bg-white px-3 py-2">تسجيل الدخول عبر Manus</button><button id="authLogout" hidden onclick="AcademyAPI.logout()" class="rounded-xl border bg-white px-3 py-2">تسجيل الخروج</button><button onclick="exportLegacyBackup()" class="rounded-xl border bg-white px-3 py-2">تصدير النسخة المحلية القديمة</button><button onclick="importLegacyPreferences()" class="rounded-xl border bg-white px-3 py-2">استيراد تفضيلاتي القديمة فقط</button></div>
+    <p id="academyFeedback" role="status" aria-live="polite" class="text-sm text-slate-600"></p>
+    <section id="authGate" class="rounded-2xl border bg-white p-6 space-y-3"><h2 class="text-xl font-black">الوصول الآمن إلى الأكاديمية</h2><p id="authGateMessage" class="text-sm text-slate-600">جارٍ تأكيد الهوية والصلاحيات من الخادم…</p><div class="flex flex-wrap gap-2"><button onclick="AcademyAPI.refresh()" class="rounded-xl border px-3 py-2 text-sm">إعادة التحقق</button><button id="requestEducatorAccess" hidden onclick="AcademyAPI.requestEducator()" class="rounded-xl border px-3 py-2 text-sm">طلب اعتماد الوصول كمربي</button><a href="student.html" class="rounded-xl border px-3 py-2 text-sm">واجهة الطالب</a><a href="index.html" class="rounded-xl border px-3 py-2 text-sm">العودة إلى البوابة</a></div></section>
+  </div>
+  <main id="protectedContent" hidden class="flex-1 max-w-7xl w-full mx-auto px-4 py-7 space-y-6">
+    <label class="block text-sm font-bold text-amber-900">قنواتك المسندة من الإدارة <select id="educatorChannelSelect" onchange="renderEducator()" class="mt-2 block w-full rounded-xl border bg-white px-3 py-2"></select></label>
+    <p id="ownedChannelsEmpty" hidden class="rounded-xl border border-amber-200 bg-white p-4 text-sm">لا توجد قنوات مسندة لحسابك بعد. يمكنك تحديث ملفك؛ تواصل مع الإدارة لإسناد قناة قبل إدارة الجلسات أو رفع تسجيل.</p>
     <section id="page-profile" class="fade-in bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
       <h2 class="text-2xl font-black text-[#451A03]">الملف التعريفي والخبرات (EXP)</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -42,18 +49,21 @@
     </section>
     <section id="page-live" class="hidden fade-in bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="text-2xl font-black text-[#451A03]">غرفة البث المباشر للطلاب المسجلين</h2><p class="text-sm text-slate-500">تحكم بحالة البث وعنوان الدرس المباشر.</p></div>
+        <div><h2 class="text-2xl font-black text-[#451A03]">غرفة تنسيق الجلسات للطلاب المسجلين</h2><p class="text-sm text-slate-500">تحكم بحالة الجلسة وموضوعها وأسئلة المسجلين. هذه الأدوات ليست خدمة مؤتمرات فيديو.</p></div>
         <button onclick="toggleLiveStatus()" id="liveToggleBtn" class="px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-red-600"></button>
       </div>
-      <div class="flex gap-2"><input id="liveTopicInput" class="flex-1 rounded-xl border px-3.5 py-2 text-sm" placeholder="عنوان الحصة المباشرة..." /><button onclick="updateTopic()" class="bg-[#451A03] text-white font-bold px-4 py-2 rounded-xl text-sm">تحديث العنوان</button></div>
+      <div class="flex gap-2"><input id="liveTopicInput" class="flex-1 rounded-xl border px-3.5 py-2 text-sm" placeholder="عنوان جلسة التنسيق..." /><button onclick="updateTopic()" class="bg-[#451A03] text-white font-bold px-4 py-2 rounded-xl text-sm">تحديث العنوان</button></div>
       <div id="registeredStudentsBox" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm font-bold"></div>
+      <div id="educatorSessionQuestions" class="space-y-2 text-sm"></div>
+      <form onsubmit="sendEducatorMessage(event)" class="flex gap-2"><input id="educatorMessage" required placeholder="إجابة أو توضيح للمسجلين..." class="flex-1 rounded-xl border px-3 py-2 text-sm" /><button class="rounded-xl bg-amber-600 text-white px-4 py-2 text-sm">إرسال</button></form>
     </section>
     <section id="page-upload" class="hidden fade-in grid grid-cols-1 lg:grid-cols-2 gap-6">
       <form onsubmit="submitVideo(event)" class="bg-white rounded-2xl p-6 border border-amber-200 shadow-sm space-y-4">
-        <h2 class="text-xl font-black text-[#451A03]">رفع فيديو مسجل لإضافته للقناة</h2><p class="text-xs text-slate-500">أضف رابط فيديو MP4 / WebM أو YouTube / Vimeo ليتمكن الطلاب من مشاهدته بعد الاعتماد. لا يتم رفع ملفات فيديو إلى هذه النسخة.</p>
+        <h2 class="text-xl font-black text-[#451A03]">رفع فيديو مسجل لإضافته للقناة</h2><p class="text-xs text-slate-500">ارفع ملف MP4 / WebM / OGV حتى 100 MiB إلى التخزين الخاص، أو أضف رابط HTTPS موثوقاً من MP4 / WebM / OGV أو YouTube / Vimeo. تظهر التسجيلات للطلاب بعد اعتماد الإدارة.</p>
         <input id="vidTitle" required placeholder="عنوان الدرس المسجل..." class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
         <input id="vidDuration" required placeholder="المدة (مثال: 11 د)" class="w-full rounded-xl border px-3.5 py-2.5 text-sm" />
         <label class="block text-xs font-bold text-slate-600">رابط الفيديو المسجل<input id="vidSourceUrl" type="url" placeholder="https://..." dir="ltr" class="mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm" /><span class="mt-1 block font-normal text-slate-500">اختياري لحفظ البيانات؛ يلزم رابط صحيح لتفعيل المشاهدة.</span></label>
+        <label class="block text-xs font-bold text-slate-600">أو ملف فيديو (حتى 100 MiB)<input id="vidFile" type="file" accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv" class="mt-1 block w-full rounded-xl border px-3 py-2 text-sm" /><span class="block mt-1 font-normal text-slate-500">اختر ملفاً أو رابطاً، وليس الاثنين. لا تُخزن بايتات الفيديو في المتصفح.</span></label>
         <select id="vidQuality" class="w-full rounded-xl border px-3.5 py-2.5 text-sm bg-white"><option>240p / PDF (موفر)</option><option>240p / صوت فقط</option></select>
         <button class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 rounded-xl text-sm">إرسال الفيديو لمراجعة الإدارة</button>
       </form>
@@ -62,9 +72,12 @@
   </main>
   <footer class="bg-[#451A03] text-amber-200 text-xs py-3.5 text-center">أكاديمية قارة الرقمية — واجهة المربي</footer>
 
+<script src="assets/backend-config.js"></script>
+<script src="assets/api.js"></script>
 <script src="assets/state.js"></script>
 <script>
-      function showPage(p) {
+      function showPage(p, refresh = true) {
+        if (!AcademyAPI.isReady()) return;
         ['profile', 'live', 'upload'].forEach(id => {
           document.getElementById('page-' + id).classList.toggle('hidden', id !== p);
           const btn = document.getElementById('nav-' + id);
@@ -76,69 +89,96 @@
           document.getElementById('educatorVideoPreview').classList.add('hidden');
         }
         renderEducator();
+        if (refresh) AcademyAPI.refresh();
       }
-      function currentChannel(st) { return st.channels.find(c => c.id === document.getElementById('educatorChannelSelect').value) || st.channels[0]; }
+      function ownedChannels(st) { return st.channels.filter(c => c.ownerUserId === AcademyAPI.user()?.id); }
+      function currentChannel(st) { return ownedChannels(st).find(c => c.id === document.getElementById('educatorChannelSelect').value) || ownedChannels(st)[0]; }
       let hydratedChannel = null;
+      function hydrateInput(id, value, changed = false) {
+        const input = document.getElementById(id);
+        if (changed || input.dataset.dirty !== 'true') { input.value = value || ''; input.dataset.dirty = 'false'; }
+        input.oninput = () => { input.dataset.dirty = 'true'; document.getElementById('profileSaved').classList.add('hidden'); };
+      }
       function renderEducator() {
-        const st = loadState();
+        if (!AcademyAPI.isReady()) return;
+        const st = loadState(); syncAcademyPlayers(st);
+        const user = AcademyAPI.user(); const channels = ownedChannels(st);
         const select = document.getElementById('educatorChannelSelect'); const previous = select.value;
-        select.innerHTML = st.channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.educatorName)}</option>`).join('');
-        select.value = st.channels.some(c => c.id === previous) ? previous : (st.channels[0]?.id || '');
-        const ch = currentChannel(st); if (!ch) return;
-        const channelChanged = hydratedChannel !== ch.id;
-        if (channelChanged) {
-          clearRecordedMedia(document.getElementById('educatorVideoPreview'));
-          document.getElementById('educatorVideoPreview').classList.add('hidden');
-        }
-        for (const [id, value] of [['edName', ch.educatorName], ['edExp', ch.exp], ['edBio', ch.bio], ['liveTopicInput', ch.liveTopic]]) {
-          const input = document.getElementById(id);
-          if (channelChanged || input.dataset.dirty !== 'true') {
-            input.value = value; input.dataset.dirty = 'false';
-          }
-          input.oninput = () => { input.dataset.dirty = 'true'; document.getElementById('profileSaved').classList.add('hidden'); };
-        }
-        hydratedChannel = ch.id;
+        select.innerHTML = channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        select.value = channels.some(c => c.id === previous) ? previous : (channels[0]?.id || '');
+        const ch = currentChannel(st); const changed = hydratedChannel !== (ch?.id || null);
+        if (changed) { clearRecordedMedia(document.getElementById('educatorVideoPreview')); document.getElementById('educatorVideoPreview').classList.add('hidden'); }
+        hydrateInput('edName', user.name); hydrateInput('edExp', user.exp); hydrateInput('edBio', user.bio);
+        hydrateInput('liveTopicInput', ch?.liveTopic, changed); hydratedChannel = ch?.id || null;
+        document.getElementById('ownedChannelsEmpty').hidden = !!ch;
+        for (const section of ['page-live', 'page-upload']) for (const control of document.getElementById(section).querySelectorAll('input, select, button')) control.disabled = !ch;
         const btn = document.getElementById('liveToggleBtn');
-        btn.textContent = ch.live ? 'إيقاف البث المباشر' : 'بدء البث المباشر الآن';
-        btn.className = ch.live ? 'px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-red-600' : 'px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-emerald-600';
-        document.getElementById('registeredStudentsBox').textContent = `عدد الطلاب المسجلين في قناتك (${ch.name}): ${ch.registeredCount} طالباً`;
-        document.getElementById('myVideosList').innerHTML = st.videos.filter(v => v.channelId === ch.id).map(v => `
+        btn.textContent = ch?.live ? 'إيقاف جلسة التنسيق' : 'تفعيل جلسة التنسيق';
+        btn.className = ch?.live ? 'px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-red-600' : 'px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-emerald-600';
+        document.getElementById('registeredStudentsBox').textContent = ch ? `عدد المسجلين في قناتك (${ch.name}): ${ch.registeredCount} — الحضور: ${Number(ch.attendanceCount) || 0}` : 'لا توجد قناة مسندة لإدارة الجلسات.';
+        document.getElementById('educatorSessionQuestions').innerHTML = st.liveMessages.filter(m => m.channelId === ch?.id).map(m => `<div class="p-3 rounded-xl border bg-amber-50"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}</div>`).join('') || '<p class="text-slate-500">لا توجد أسئلة لهذه الجلسة بعد.</p>';
+        document.getElementById('educatorMessage').disabled = !ch?.live; document.getElementById('educatorMessage').form.querySelector('button').disabled = !ch?.live;
+        document.getElementById('myVideosList').innerHTML = st.videos.filter(v => v.channelId === ch?.id).map(v => `
           <div class="p-3 rounded-xl border flex items-center justify-between">
-            <div><div class="font-bold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div>${parseVideoSource(v.sourceUrl) ? `<button onclick="previewEducatorVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="mt-2 text-xs font-bold text-amber-800">معاينة التسجيل ←</button>` : '<p class="mt-1 text-xs text-slate-400">بانتظار رابط الفيديو</p>'}</div>
+            <div><div class="font-bold">${escapeHtml(v.title)}</div><div class="text-xs text-slate-500">${escapeHtml(v.duration)} • ${escapeHtml(v.quality)}</div>${hasVideoSource(v) ? `<button onclick="previewEducatorVideo(decodeURIComponent('${handlerValue(v.id)}'))" class="mt-2 text-xs font-bold text-amber-800">معاينة التسجيل ←</button>` : '<p class="mt-1 text-xs text-slate-400">بيانات نموذجية — بانتظار مصدر الفيديو</p>'}</div>
             <span class="text-xs font-bold px-2.5 py-1 rounded-full ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${v.status === 'approved' ? 'معتمد' : v.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة'}</span>
-          </div>`).join('');
+          </div>`).join('') || '<p class="text-slate-500">لا توجد تسجيلات في هذه القناة. أرسل تسجيلك الأول للمراجعة بعد إسناد القناة.</p>';
       }
-      function saveProfile() {
-        const st = loadState();
-        const ch = currentChannel(st); if (!ch) return;
-        const name = document.getElementById('edName').value.trim();
-        const exp = document.getElementById('edExp').value.trim();
-        if (!name || !exp) { alert('يرجى إدخال اسم المربي والخبرة.'); return; }
-        st.channels.filter(c => c.educatorId === ch.educatorId).forEach(c => { c.educatorName = name; c.exp = exp; c.bio = document.getElementById('edBio').value.trim(); });
-        st.videos.filter(v => st.channels.some(c => c.id === v.channelId && c.educatorId === ch.educatorId)).forEach(v => { v.uploader = name; });
-        saveState(st);
-        ['edName','edExp','edBio'].forEach(id => { document.getElementById(id).dataset.dirty = 'false'; });
-        document.getElementById('profileSaved').classList.remove('hidden');
+      async function saveProfile() {
+        const name = document.getElementById('edName').value.trim(); const exp = document.getElementById('edExp').value.trim(); const bio = document.getElementById('edBio').value.trim();
+        if (!name || !exp) { AcademyAPI.feedback('يرجى إدخال اسم المربي والخبرة.'); return false; }
+        const result = await AcademyAPI.action('/api/profile', { method: 'PATCH', body: { name, exp, bio } }, 'تم تحديث ملف حسابك وخبرتك.');
+        if (result) { ['edName','edExp','edBio'].forEach(id => document.getElementById(id).dataset.dirty = 'false'); document.getElementById('profileSaved').classList.remove('hidden'); renderEducator(); }
+        return !!result;
       }
-      function toggleLiveStatus() { const st = loadState(); const ch = currentChannel(st); if (!ch) return; ch.live = !ch.live; saveState(st); renderEducator(); }
-      function updateTopic() { const st = loadState(); const ch = currentChannel(st); const topic = document.getElementById('liveTopicInput').value.trim(); if (!ch) return; if (!topic) { alert('يرجى إدخال عنوان الحصة.'); return; } ch.liveTopic = topic; saveState(st); document.getElementById('liveTopicInput').dataset.dirty = 'false'; renderEducator(); }
-      function submitVideo(e) {
-        e.preventDefault();
-        const st = loadState();
-        const ch = currentChannel(st);
-        const title = document.getElementById('vidTitle').value.trim(); const duration = document.getElementById('vidDuration').value.trim();
-        if (!ch || !title || !duration) { alert('يرجى إدخال عنوان الدرس ومدته.'); return; }
-        const rawSource = document.getElementById('vidSourceUrl').value.trim(); const source = parseVideoSource(rawSource);
-        if (rawSource && !source) { alert('الرابط غير مدعوم. استخدم رابط HTTPS لفيديو MP4 / WebM أو YouTube / Vimeo.'); return; }
-        st.videos.unshift({ id: makeId('v'), channelId: ch.id, title, duration, sourceUrl: source?.sourceUrl || '', quality: document.getElementById('vidQuality').value, status: 'pending', uploader: ch.educatorName });
-        saveState(st);
-        e.target.reset();
-        renderEducator();
+      async function toggleLiveStatus() {
+        const ch = currentChannel(loadState()); if (!ch) return false;
+        return AcademyAPI.action('/api/channels/' + encodeURIComponent(ch.id) + '/session', { method: 'PATCH', body: { live: !ch.live } }, 'تم تحديث حالة جلسة التنسيق.');
       }
-      function previewEducatorVideo(id) {
+      async function updateTopic() {
+        const ch = currentChannel(loadState()); const liveTopic = document.getElementById('liveTopicInput').value.trim();
+        if (!ch || !liveTopic) { AcademyAPI.feedback('يرجى اختيار قناتك وإدخال موضوع الجلسة.'); return false; }
+        const result = await AcademyAPI.action('/api/channels/' + encodeURIComponent(ch.id) + '/session', { method: 'PATCH', body: { liveTopic } }, 'تم تحديث موضوع الجلسة.');
+        if (result) { document.getElementById('liveTopicInput').dataset.dirty = 'false'; renderEducator(); } return !!result;
+      }
+      async function sendEducatorMessage(e) {
+        e.preventDefault(); const ch = currentChannel(loadState()); const input = document.getElementById('educatorMessage'); const text = input.value.trim();
+        if (!ch?.live || !text) return false;
+        const result = await AcademyAPI.action('/api/channels/' + encodeURIComponent(ch.id) + '/messages', { method: 'POST', body: { text } }, 'تم إرسال التوضيح إلى الجلسة.');
+        if (result) input.value = ''; return !!result;
+      }
+      let uploadBusy = false;
+      async function submitVideo(e) {
+        e.preventDefault(); if (uploadBusy || !AcademyAPI.isReady()) return false;
+        const ch = currentChannel(loadState()); const title = document.getElementById('vidTitle').value.trim(); const duration = document.getElementById('vidDuration').value.trim();
+        if (!ch || !title || !duration) { AcademyAPI.feedback('يرجى اختيار قناتك وإدخال عنوان الدرس ومدته.'); return false; }
+        const rawSource = document.getElementById('vidSourceUrl').value.trim(); const source = parseVideoSource(rawSource); const file = document.getElementById('vidFile').files[0];
+        if (file && rawSource) { AcademyAPI.feedback('اختر ملف فيديو أو رابطاً، وليس الاثنين.'); return false; }
+        if (rawSource && (!source || !rawSource.startsWith('https://'))) { AcademyAPI.feedback('الرابط غير مدعوم. استخدم HTTPS لفيديو MP4 / WebM / OGV أو YouTube / Vimeo.'); return false; }
+        const types = { mp4: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg' }; const extension = file?.name.split('.').pop().toLowerCase(); const contentType = file ? types[extension] : '';
+        if (file && (!contentType || (file.type && file.type !== contentType) || file.size <= 0 || file.size > 100 * 1024 * 1024)) { AcademyAPI.feedback('الملف يجب أن يكون MP4 / WebM / OGV صالحاً، وبحجم لا يزيد عن 100 MiB.'); return false; }
+        const button = e.target.querySelector('button'); const label = button.textContent; button.disabled = true; uploadBusy = true;
+        try {
+          let uploadId;
+          if (file) {
+            button.textContent = 'جارٍ رفع الملف إلى التخزين الخاص…';
+            const upload = await AcademyAPI.json('/api/uploads', { method: 'POST', body: { channelId: ch.id, filename: file.name, contentType, size: file.size } });
+            if (!upload.uploadId || !safePublicHttps(upload.url)) throw new Error('لم ترسل الخدمة رابط رفع آمناً.');
+            const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 300000);
+            try { const put = await fetch(upload.url, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file, credentials: 'omit', signal: controller.signal }); if (!put.ok) throw new Error('تعذر رفع الملف إلى التخزين الخاص.'); }
+            finally { clearTimeout(timer); }
+            button.textContent = 'جارٍ التحقق من الملف وإرسال التسجيل…';
+            await AcademyAPI.json('/api/uploads/' + encodeURIComponent(upload.uploadId) + '/complete', { method: 'POST' }); uploadId = upload.uploadId;
+          }
+          const body = { channelId: ch.id, title, duration, quality: document.getElementById('vidQuality').value, ...(uploadId ? { uploadId } : { sourceUrl: source?.sourceUrl || '' }) };
+          const result = await AcademyAPI.action('/api/videos', { method: 'POST', body }, 'تم إرسال التسجيل للمراجعة. لا يتاح للطلاب قبل اعتماد الإدارة.');
+          if (result) e.target.reset(); return !!result;
+        } catch (error) { AcademyAPI.feedback(error.message || 'فشل رفع الملف؛ لم يتم إنشاء تسجيل محلي.'); return false; }
+        finally { uploadBusy = false; button.textContent = label; button.disabled = !currentChannel(loadState()); }
+      }
+      async function previewEducatorVideo(id) {
         const st = loadState(); const ch = currentChannel(st); const video = st.videos.find(v => v.id === id && v.channelId === ch?.id);
-        if (!video) return; const host = document.getElementById('educatorVideoPreview');
-        if (mountRecordedMedia(host, video)) host.classList.remove('hidden');
+        if (!video) return false; return requestVideoPlayback(document.getElementById('educatorVideoPreview'), video);
       }
       setupNavigation(["profile", "live", "upload"], "profile", renderEducator);
     </script>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>تأكيد الدخول — أكاديمية قارة الرقمية</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link href="assets/styles.css" rel="stylesheet" />
+  <link href="assets/fonts.css" rel="stylesheet" />
+  <style>* { box-sizing: border-box; font-family: 'Tajawal', sans-serif; } body { margin: 0; } [hidden] { display: none !important; }</style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-white">
+  <header class="border-b border-white/10 bg-slate-900"><div class="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3"><img src="assets/logo.jpg" alt="شعار أكاديمية قارة الرقمية" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-300" /><h1 class="text-xl font-black">أكاديمية قارة الرقمية</h1></div></header>
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-8 flex items-center">
+    <section class="w-full rounded-3xl border border-sky-400/30 bg-slate-900 p-7 space-y-4">
+      <h2 class="text-2xl font-black">تأكيد تسجيل الدخول الآمن</h2>
+      <p class="text-sm text-slate-300">جارٍ تبادل رمز الدخول المؤقت مع خدمة الأكاديمية. تبقى صلاحيات حسابك محددة من الخادم، ولا يمنح اختيار الواجهة دوراً جديداً.</p>
+      <p id="academyFeedback" role="status" aria-live="polite" class="text-sm text-amber-200"></p>
+      <div class="flex flex-wrap gap-3"><button onclick="AcademyAPI.login('student')" class="rounded-xl bg-sky-700 px-4 py-2 text-sm font-bold">بدء تسجيل دخول جديد</button><a href="index.html" class="rounded-xl border border-white/25 px-4 py-2 text-sm">العودة إلى البوابة</a></div>
+    </section>
+  </main>
+  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-500">أكاديمية قارة الرقمية — دخول مستقل خاص بالأكاديمية</footer>
+  <script src="assets/backend-config.js"></script>
+  <script src="assets/api.js"></script>
+  <script>AcademyAPI.exchange();</script>
+</body>
+</html>

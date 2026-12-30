@@ -8,6 +8,7 @@
   <link href="assets/styles.css" rel="stylesheet" />
   <link href="assets/fonts.css" rel="stylesheet" />
   <style>
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
     body { margin: 0; background: #F8FAFC; color: #0F172A; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
@@ -22,7 +23,8 @@
       <span class="text-xs bg-white/10 px-3 py-1 rounded-full text-slate-200">نسخة مراجعة متعددة الصفحات</span>
     </div>
   </header>
-  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة — الحفظ داخل هذا المتصفح فقط. البث المباشر تمثيلي، والدروس المسجلة تعمل عند إضافة روابط فيديو صحيحة. لا توجد حسابات دخول فعلية.</aside>
+  <aside class="bg-slate-100 text-slate-600 px-4 py-2 text-center text-xs leading-relaxed" role="note">نسخة مراجعة بحسابات فعلية وحفظ مركزي في حسابك. تنسيق الجلسات والأسئلة لا يوفّر مؤتمرات فيديو. بيانات الدروس النموذجية ليست تسجيلات فعلية.</aside>
+  <div class="max-w-6xl w-full mx-auto px-4 pt-3 text-xs flex flex-wrap items-center gap-3"><span id="authStatus" role="status">جارٍ التحقق من الحساب…</span><button id="authLogin" onclick="AcademyAPI.login('student')" class="rounded-xl border border-white/25 px-3 py-2">تسجيل الدخول عبر Manus</button><button id="authLogout" hidden onclick="AcademyAPI.logout()" class="rounded-xl border border-white/25 px-3 py-2">تسجيل الخروج</button><button onclick="exportLegacyBackup()" class="rounded-xl border border-white/25 px-3 py-2">تصدير النسخة المحلية القديمة</button><p id="academyFeedback" role="status" aria-live="polite"></p></div>
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 flex flex-col justify-center space-y-8 fade-in">
     <section id="qarah-hero" aria-labelledby="qarah-hero-title" class="overflow-hidden rounded-3xl border border-amber-300/20 bg-slate-900 shadow-xl">
       <div class="grid grid-cols-1 lg:grid-cols-5 items-center">
@@ -49,7 +51,7 @@
             <svg data-role-icon="student" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
           </div>
           <h3 class="text-2xl font-black">حساب الطالب / المتعلم</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">تصفح القنوات، المفضلة (قنوات، مواد، مربون)، التسجيل في الحصص المباشرة، ومشاهدة الفيديوهات المعتمدة.</p>
+          <p class="text-sm text-slate-300 leading-relaxed">تصفح القنوات، المفضلة (قنوات، مواد، مربون)، التسجيل في جلسات التنسيق، ومشاهدة الفيديوهات المعتمدة.</p>
         </div>
         <div class="mt-6 text-sm font-extrabold text-sky-300">الدخول إلى صفحات الطالب ←</div>
       </a>
@@ -59,7 +61,7 @@
             <svg data-role-icon="educator" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
           </div>
           <h3 class="text-2xl font-black">حساب المربي / المعلم</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">ملف تعريفي مع سنوات الخبرة، إدارة البث المباشر للطلاب المسجلين، ورفع الفيديوهات المسجلة لإرسالها للمراجعة.</p>
+          <p class="text-sm text-slate-300 leading-relaxed">ملف تعريفي مع سنوات الخبرة، إدارة تنسيق الجلسات للطلاب المسجلين، ورفع الفيديوهات المسجلة لإرسالها للمراجعة.</p>
         </div>
         <div class="mt-6 text-sm font-extrabold text-amber-300">الدخول إلى صفحات المربي ←</div>
       </a>
@@ -69,12 +71,16 @@
             <svg data-role-icon="admin" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
           </div>
           <h3 class="text-2xl font-black">لوحة الإدارة (Admin)</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">صفحات إدارية مستقلة تماماً: اعتماد أو رفض الفيديوهات المرفوعة، إنشاء القنوات، ومراقبة البث المباشر والمستخدمين.</p>
+          <p class="text-sm text-slate-300 leading-relaxed">صفحات إدارية مستقلة تماماً: اعتماد أو رفض الفيديوهات المرفوعة، إنشاء القنوات، ومراقبة الجلسات والمستخدمين.</p>
         </div>
         <div class="mt-6 text-sm font-extrabold text-emerald-300">الدخول إلى صفحات المدير ←</div>
       </a>
     </div>
   </main>
-  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-500">أكاديمية قارة الرقمية — نسخة تجريبية عامة — الحفظ محلي داخل متصفحك</footer>
+  <footer class="border-t border-white/10 py-4 text-center text-xs text-slate-500">أكاديمية قارة الرقمية — نسخة مراجعة — حسابات فعلية وحفظ مركزي خاص بالأكاديمية</footer>
+<script src="assets/backend-config.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/state.js"></script>
+<script>AcademyAPI.refresh({ identityOnly: true });</script>
 </body>
 </html>
